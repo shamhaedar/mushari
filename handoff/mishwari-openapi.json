@@ -1,0 +1,981 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Mishwari - Authentication API",
+    "version": "1.0.0",
+    "description": "Registration, login, token rotation, sessions, logout and admin user moderation.\n\nAll success responses are wrapped in { success: true, data }. All errors use { success: false, statusCode, message, errors?, timestamp, path }."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local development"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth",
+      "description": "Registration, login, token refresh and logout"
+    },
+    {
+      "name": "Sessions",
+      "description": "Active session management"
+    },
+    {
+      "name": "Admin",
+      "description": "Admin-only user moderation"
+    }
+  ],
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Register a client or assistant",
+        "operationId": "register",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              },
+              "example": {
+                "fullName": "Test Client",
+                "phone": "+963999123456",
+                "password": "Pass12345",
+                "role": "CLIENT"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 12,
+                    "fullName": "Test Client",
+                    "phone": "+963999123456",
+                    "role": "CLIENT"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "409": {
+            "description": "Phone already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 409,
+                  "message": "phone already exists",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/register"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Log in and create a session",
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "example": {
+                "phone": "+963999123456",
+                "password": "Pass12345"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "user": {
+                      "id": 12,
+                      "fullName": "Test Client",
+                      "phone": "+963999123456",
+                      "role": "CLIENT"
+                    },
+                    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                    "refreshToken": "34.8f3c9a...",
+                    "expiresIn": 900
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 401,
+                  "message": "invalid phone or password",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/login"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account is blocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 403,
+                  "message": "account is blocked",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/login"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Rotate the refresh token and issue new tokens",
+        "operationId": "refresh",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              },
+              "example": {
+                "refreshToken": "34.8f3c9a..."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New token pair",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                    "refreshToken": "34.1b7e42...",
+                    "expiresIn": 900
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "description": "Invalid or reused refresh token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 401,
+                  "message": "invalid refresh token",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/refresh"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account is blocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 403,
+                  "message": "account is blocked",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/refresh"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitError"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Revoke the current session",
+        "operationId": "logout",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logged out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "message": "logged out"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          }
+        }
+      }
+    },
+    "/auth/logout-others": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Revoke every other session of the user",
+        "operationId": "logoutOthers",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Other sessions revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutOthersResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "message": "other sessions logged out",
+                    "revoked": 1
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          }
+        }
+      }
+    },
+    "/auth/sessions": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "List active sessions",
+        "operationId": "getSessions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active sessions, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 34,
+                      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+                      "createdAt": "2026-11-29T10:00:00.000Z",
+                      "expiresAt": "2026-12-06T10:00:00.000Z",
+                      "isCurrent": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          }
+        }
+      }
+    },
+    "/auth/block/{id}": {
+      "patch": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Block a user and revoke all their sessions",
+        "operationId": "blockUser",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "User id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User blocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "message": "user blocked"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 400,
+                  "message": "Validation failed (numeric string is expected)",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/block/abc"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "description": "Not an admin, or target is an admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 403,
+                  "message": "you do not have permission",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/block/5"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 404,
+                  "message": "user not found",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/block/999999"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/unban/{id}": {
+      "patch": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Unban a user",
+        "operationId": "unbanUser",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "User id",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 5
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User unblocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "message": "user unblocked"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 400,
+                  "message": "Validation failed (numeric string is expected)",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/unban/abc"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "403": {
+            "description": "Not an admin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 403,
+                  "message": "you do not have permission",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/unban/5"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "success": false,
+                  "statusCode": 404,
+                  "message": "user not found",
+                  "timestamp": "2026-11-29T10:15:30.123Z",
+                  "path": "/auth/unban/999999"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "required": [
+          "fullName",
+          "phone",
+          "password",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Test Client"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+?[0-9]{8,15}$",
+            "example": "+963999123456"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 64,
+            "example": "Pass12345"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "CLIENT",
+              "ASSISTANT"
+            ],
+            "example": "CLIENT"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "phone",
+          "password"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+?[0-9]{8,15}$",
+            "example": "+963999123456"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "example": "Pass12345"
+          }
+        }
+      },
+      "RefreshRequest": {
+        "type": "object",
+        "required": [
+          "refreshToken"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "minLength": 1,
+            "example": "34.8f3c9a..."
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 12
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Test Client"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+963999123456"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "CLIENT",
+              "ASSISTANT",
+              "ADMIN"
+            ],
+            "example": "CLIENT"
+          }
+        }
+      },
+      "RegisterData": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 12
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Test Client"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+963999123456"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "CLIENT",
+              "ASSISTANT"
+            ],
+            "example": "CLIENT"
+          }
+        }
+      },
+      "LoginData": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "description": "Access token lifetime in seconds",
+            "example": 900
+          }
+        }
+      },
+      "RefreshData": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "example": 900
+          }
+        }
+      },
+      "MessageData": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "LogoutOthersData": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "other sessions logged out"
+          },
+          "revoked": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 34
+          },
+          "userAgent": {
+            "type": "string",
+            "nullable": true,
+            "example": "Mozilla/5.0"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isCurrent": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "RegisterResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/RegisterData"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/LoginData"
+          }
+        }
+      },
+      "RefreshResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/RefreshData"
+          }
+        }
+      },
+      "MessageResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/MessageData"
+          }
+        }
+      },
+      "LogoutOthersResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/LogoutOthersData"
+          }
+        }
+      },
+      "SessionsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "statusCode",
+          "message",
+          "timestamp",
+          "path"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ],
+            "example": false
+          },
+          "statusCode": {
+            "type": "integer",
+            "example": 401
+          },
+          "message": {
+            "type": "string",
+            "example": "session is no longer valid"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-29T10:15:30.123Z"
+          },
+          "path": {
+            "type": "string",
+            "example": "/auth/sessions"
+          }
+        }
+      }
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "Validation failed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "success": false,
+              "statusCode": 400,
+              "message": "Validation failed",
+              "errors": [
+                "role must be one of the following values: CLIENT, ASSISTANT"
+              ],
+              "timestamp": "2026-11-29T10:15:30.123Z",
+              "path": "/auth/register"
+            }
+          }
+        }
+      },
+      "UnauthorizedError": {
+        "description": "Missing, invalid or revoked token",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "success": false,
+              "statusCode": 401,
+              "message": "session is no longer valid",
+              "timestamp": "2026-11-29T10:15:30.123Z",
+              "path": "/auth/sessions"
+            }
+          }
+        }
+      },
+      "RateLimitError": {
+        "description": "Rate limit exceeded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "success": false,
+              "statusCode": 429,
+              "message": "ThrottlerException: Too Many Requests",
+              "timestamp": "2026-11-29T10:15:30.123Z",
+              "path": "/auth/login"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,245 @@
+import {
+    ConflictException,
+    ForbiddenException,
+    Injectable,
+    NotFoundException,
+    UnauthorizedException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
+import { createHash, randomBytes } from 'crypto';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { UserService } from '../user/user.service.js';
+import { CreateUserDto } from './Dtos/create-user.dto.js';
+import { LoginDto } from './Dtos/login.dto.js';
+import { Role, UserStatus } from '../generated/prisma/enums.js';
+import { RefreshDto } from './Dtos/refresh.dto.js';
+import { JwtPayload } from '../common/types/auth-user.type.js';
+
+
+@Injectable()
+export class AuthService {
+    constructor(
+        private readonly configService: ConfigService,
+        private readonly prisma: PrismaService,
+        private readonly jwtService: JwtService,
+        private readonly userService: UserService,
+    ) {}
+
+    async register(d: CreateUserDto) {
+        const existingUser = await this.prisma.user.findUnique({
+            where: { phone: d.phone },
+        });
+
+        if (existingUser) {
+            throw new ConflictException('phone already exists');
+        }
+
+        const passwordHash = await bcrypt.hash(d.password, 10);
+
+        const user = await this.userService.createUser(d, passwordHash);
+
+        return user;
+    }
+
+    //1
+    private async validateUser(d: LoginDto) {
+        const user = await this.prisma.user.findUnique({
+            where: { phone: d.phone },
+        });
+
+        if (!user) {
+            throw new UnauthorizedException('invalid phone or password');
+        }
+
+        const match = await bcrypt.compare(d.password, user.passwordHash);
+
+        if (!match) {
+            throw new UnauthorizedException('invalid phone or password');
+        }
+
+        if (user.userStatus === UserStatus.BANNED) {
+            throw new ForbiddenException('account is blocked');
+        }
+
+        return user;
+    }
+
+    //2
+    private async signTokens(sessionId: number, userId: number, role: Role, secret: string) {
+        const payload: JwtPayload = { sub: userId, role, sid: sessionId, state: UserStatus.ACTIVE };
+
+        const accessToken = await this.jwtService.signAsync(payload);
+
+        return {
+            accessToken,
+            refreshToken: `${sessionId}.${secret}`,
+            expiresIn: Number(this.configService.get('JWT_ACCESS_TTL_SECONDS') ?? 900),
+        };
+    }
+
+    //3
+    private hash(value: string) {
+        return createHash('sha256').update(value).digest('hex');
+    }
+
+    private refreshExpiry() {
+        const days = Number(this.configService.get('REFRESH_TTL_DAYS') ?? 7);
+        return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+    }
+
+    //4
+    private async saveRefreshHash(userId: number, secret: string, userAgent?: string) {
+        return this.prisma.session.create({
+            data: {
+                userId,
+                refreshTokenHash: this.hash(secret),
+                userAgent: userAgent?.slice(0, 255),
+                expiresAt: this.refreshExpiry(),
+            },
+        });
+    }
+
+    async login(d: LoginDto, userAgent?: string) {
+        const user = await this.validateUser(d);
+
+        const secret = randomBytes(48).toString('hex');
+        const session = await this.saveRefreshHash(user.id, secret, userAgent);
+
+        const tokens = await this.signTokens(session.id, user.id, user.role, secret);
+
+        return {
+            user: {
+                id: user.id,
+                fullName: user.fullName,
+                phone: user.phone,
+                role: user.role,
+            },
+            ...tokens,
+        };
+    }
+
+    async refresh(d: RefreshDto) {
+        //1
+        const [idPart, secret] = d.refreshToken.split('.');
+        const sessionId = Number(idPart);
+
+        if (!Number.isInteger(sessionId) || !secret) {
+            throw new UnauthorizedException('invalid refresh token');
+        }
+
+        //2
+        const session = await this.prisma.session.findUnique({
+            where: { id: sessionId },
+            include: { user: true },
+        });
+
+        if (!session || session.revokedAt || session.expiresAt < new Date()) {
+            throw new UnauthorizedException('invalid refresh token');
+        }
+
+        //3 old token used again => revoke every session of this user
+        if (session.refreshTokenHash !== this.hash(secret)) {
+            await this.prisma.session.updateMany({
+                where: { userId: session.userId, revokedAt: null },
+                data: { revokedAt: new Date() },
+            });
+            throw new UnauthorizedException('refresh token reused, all sessions revoked');
+        }
+
+        //4
+        if (session.user.userStatus === UserStatus.BANNED) {
+            throw new ForbiddenException('account is blocked');
+        }
+
+        //5 rotate
+        const newSecret = randomBytes(48).toString('hex');
+
+        const { count } = await this.prisma.session.updateMany({
+            where: {
+                id: session.id,
+                refreshTokenHash: session.refreshTokenHash,
+                revokedAt: null,
+            },
+            data: {
+                refreshTokenHash: this.hash(newSecret),
+                expiresAt: this.refreshExpiry(),
+            },
+        });
+
+        if (count === 0) {
+            throw new UnauthorizedException('invalid refresh token');
+        }
+
+        return this.signTokens(session.id, session.userId, session.user.role, newSecret);
+    }
+
+    async blockUser(id: number) {
+        const user = await this.prisma.user.findUnique({ where: { id } });
+
+        if (!user) {
+            throw new NotFoundException('user not found');
+        }
+
+        if (user.role === Role.ADMIN) {
+            throw new ForbiddenException('cannot block an admin');
+        }
+
+        await this.prisma.$transaction([
+            this.prisma.user.update({
+                where: { id },
+                data: { userStatus: UserStatus.BANNED },
+            }),
+            this.prisma.session.updateMany({
+                where: { userId: id, revokedAt: null },
+                data: { revokedAt: new Date() },
+            }),
+        ]);
+
+        return { message: 'user blocked' };
+    }
+
+    async unban(id: number) {
+        const user = await this.prisma.user.findUnique({ where: { id } });
+
+        if (!user) {
+            throw new NotFoundException('user not found');
+        }
+
+        await this.prisma.user.update({
+            where: { id },
+            data: { userStatus: UserStatus.ACTIVE },
+        });
+
+        return { message: 'user unblocked' };
+    }
+
+    async logout(sessionId: number) {
+        await this.prisma.session.updateMany({
+            where: { id: sessionId, revokedAt: null },
+            data: { revokedAt: new Date() },
+        });
+
+        return { message: 'logged out' };
+    }
+
+    async logoutOthers(userId: number, currentSessionId: number) {
+        const { count } = await this.prisma.session.updateMany({
+            where: { userId, id: { not: currentSessionId }, revokedAt: null },
+            data: { revokedAt: new Date() },
+        });
+
+        return { message: 'other sessions logged out', revoked: count };
+    }
+
+    async activeSessions(userId: number, currentSessionId: number) {
+        const sessions = await this.prisma.session.findMany({
+            where: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
+            orderBy: { createdAt: 'desc' },
+            select: { id: true, userAgent: true, createdAt: true, expiresAt: true },
+        });
+
+        return sessions.map((s) => ({ ...s, isCurrent: s.id === currentSessionId }));
+    }
+}

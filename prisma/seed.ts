@@ -1,0 +1,35 @@
+import 'dotenv/config';
+import * as bcrypt from 'bcrypt';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Role } from '../src/generated/prisma/enums.js';
+import { PrismaClient } from '../src/generated/prisma/client.js';
+
+const prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
+
+async function main() {
+    const phone = process.env.ADMIN_PHONE!;
+    const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD!, 10);
+
+    await prisma.user.upsert({
+        where: { phone },
+        update: {},
+        create: {
+            role: Role.ADMIN,
+            fullName: process.env.ADMIN_FULL_NAME ?? 'Admin',
+            phone,
+            passwordHash,
+            wallet: { create: {} },
+        },
+    });
+
+    console.log('Seed done');
+}
+
+main()
+    .catch((e) => {
+        console.error(e);
+        process.exit(1);
+    })
+    .finally(() => prisma.$disconnect());

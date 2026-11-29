@@ -1,0 +1,581 @@
+{
+  "info": {
+    "_postman_id": "a3d8f6c2-1b7e-4a9d-8c5f-6e2b0d4a7c91",
+    "name": "Mishwari - Frontend API",
+    "description": "Frontend integration collection for the Mishwari authentication API.\n\nQuick start:\n1. Import Mishwari-Local.postman_environment.json and select it.\n2. Set baseUrl (and adminPhone/adminPassword if you want the Admin folder).\n3. Run folders 1 -> 5 in order.\n\nRead API.md for the full contract, error catalog and integration guide.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register client",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function randomDigits(n) { var s = ''; for (var i = 0; i < n; i++) { s += Math.floor(Math.random() * 10); } return s; }",
+                  "pm.collectionVariables.set('clientPhone', '+9639' + randomDigits(8));",
+                  "pm.collectionVariables.set('clientPassword', 'Pass12345');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('success is true', () => pm.expect(res.success).to.eql(true));",
+                  "if (res && res.data && res.data.id !== undefined) { pm.collectionVariables.set('clientId', res.data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Frontend Test Client\",\"phone\":\"{{clientPhone}}\",\"password\":\"{{clientPassword}}\",\"role\":\"CLIENT\"}"
+            },
+            "description": "Creates a CLIENT account. A fresh random phone (+9639 + 8 digits) and password Pass12345 are generated on every run and stored in clientPhone / clientPassword."
+          }
+        },
+        {
+          "name": "Register assistant",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function randomDigits(n) { var s = ''; for (var i = 0; i < n; i++) { s += Math.floor(Math.random() * 10); } return s; }",
+                  "pm.collectionVariables.set('assistantPhone', '+9639' + randomDigits(8));",
+                  "pm.collectionVariables.set('assistantPassword', 'Pass12345');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('success is true', () => pm.expect(res.success).to.eql(true));",
+                  "if (res && res.data && res.data.id !== undefined) { pm.collectionVariables.set('assistantId', res.data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Frontend Test Assistant\",\"phone\":\"{{assistantPhone}}\",\"password\":\"{{assistantPassword}}\",\"role\":\"ASSISTANT\"}"
+            },
+            "description": "Creates an ASSISTANT account with a fresh random phone. Needed by the Admin block/unban flow."
+          }
+        },
+        {
+          "name": "Login client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success is true', () => pm.expect(res.success).to.eql(true));",
+                  "pm.test('role is CLIENT', () => pm.expect(res.data.user.role).to.eql('CLIENT'));",
+                  "pm.test('expiresIn is a number', () => pm.expect(res.data.expiresIn).to.be.a('number'));",
+                  "if (res && res.data && res.data.accessToken && res.data.refreshToken) { pm.collectionVariables.set('clientAccessToken', res.data.accessToken); pm.collectionVariables.set('clientRefreshToken', res.data.refreshToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"phone\":\"{{clientPhone}}\",\"password\":\"{{clientPassword}}\"}"
+            },
+            "description": "Logs in with clientPhone / clientPassword and stores clientAccessToken and clientRefreshToken. Run \"Register client\" first."
+          }
+        },
+        {
+          "name": "Refresh tokens",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success is true', () => pm.expect(res.success).to.eql(true));",
+                  "const oldToken = pm.collectionVariables.get('clientRefreshToken');",
+                  "pm.test('refreshToken rotated', () => pm.expect(res.data.refreshToken).to.not.eql(oldToken));",
+                  "if (res && res.data && res.data.accessToken && res.data.refreshToken) { pm.collectionVariables.set('clientAccessToken', res.data.accessToken); pm.collectionVariables.set('clientRefreshToken', res.data.refreshToken); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{clientRefreshToken}}\"}"
+            },
+            "description": "Rotates the refresh token and stores the new pair. IMPORTANT: never call this in parallel with the same token — reuse revokes every session of the user."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Sessions",
+      "item": [
+        {
+          "name": "Get my sessions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success is true', () => pm.expect(res.success).to.eql(true));",
+                  "pm.test('data is an array', () => pm.expect(res.data).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/sessions",
+            "description": "Returns active sessions, newest first. isCurrent marks the session of the access token used."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Error examples",
+      "item": [
+        {
+          "name": "Login - wrong password (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('success is false', () => pm.expect(res.success).to.eql(false));",
+                  "pm.test('message is invalid phone or password', () => pm.expect(res.message).to.eql('invalid phone or password'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"phone\":\"{{clientPhone}}\",\"password\":\"WrongPass123\"}"
+            },
+            "description": "Shows the exact 401 body for bad credentials."
+          }
+        },
+        {
+          "name": "Register - duplicate phone (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('success is false', () => pm.expect(res.success).to.eql(false));",
+                  "pm.test('message is phone already exists', () => pm.expect(res.message).to.eql('phone already exists'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Frontend Test Client\",\"phone\":\"{{clientPhone}}\",\"password\":\"{{clientPassword}}\",\"role\":\"CLIENT\"}"
+            },
+            "description": "Registers the same clientPhone again. Run \"Register client\" first."
+          }
+        },
+        {
+          "name": "Register - invalid role (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('success is false', () => pm.expect(res.success).to.eql(false));",
+                  "pm.test('message is Validation failed', () => pm.expect(res.message).to.eql('Validation failed'));",
+                  "pm.test('errors is a non-empty array', () => pm.expect(res.errors).to.be.an('array').that.is.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"fullName\":\"Frontend Test Admin\",\"phone\":\"{{clientPhone}}\",\"password\":\"{{clientPassword}}\",\"role\":\"ADMIN\"}"
+            },
+            "description": "ADMIN cannot self-register. Shows the validation envelope with errors[]."
+          }
+        },
+        {
+          "name": "Get sessions - no token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('success is false', () => pm.expect(res.success).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/sessions",
+            "description": "Protected endpoint without Authorization header."
+          }
+        },
+        {
+          "name": "Block with client token (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('success is false', () => pm.expect(res.success).to.eql(false));",
+                  "pm.test('message is you do not have permission', () => pm.expect(res.message).to.eql('you do not have permission'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/block/{{assistantId}}",
+            "description": "A CLIENT calling an ADMIN-only endpoint. Run \"Register assistant\" first so assistantId exists."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin",
+      "item": [
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success is true', () => pm.expect(res.success).to.eql(true));",
+                  "pm.test('role is ADMIN', () => pm.expect(res.data.user.role).to.eql('ADMIN'));",
+                  "if (res && res.data && res.data.accessToken && res.data.user) { pm.collectionVariables.set('adminAccessToken', res.data.accessToken); pm.collectionVariables.set('adminId', res.data.user.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"phone\":\"{{adminPhone}}\",\"password\":\"{{adminPassword}}\"}"
+            },
+            "description": "Requires an existing ADMIN account. Set adminPhone / adminPassword in the environment. There is no admin registration endpoint."
+          }
+        },
+        {
+          "name": "Block assistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success is true', () => pm.expect(res.success).to.eql(true));",
+                  "pm.test('message is user blocked', () => pm.expect(res.message).to.eql('user blocked'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/block/{{assistantId}}",
+            "description": "Revokes all sessions of the assistant and prevents login (403 account is blocked)."
+          }
+        },
+        {
+          "name": "Unban assistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success is true', () => pm.expect(res.success).to.eql(true));",
+                  "pm.test('message is user unblocked', () => pm.expect(res.message).to.eql('user unblocked'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/unban/{{assistantId}}",
+            "description": "Allows the assistant to log in again. Old sessions are not restored."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Logout",
+      "item": [
+        {
+          "name": "Logout other sessions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success is true', () => pm.expect(res.success).to.eql(true));",
+                  "pm.test('revoked is a number', () => pm.expect(res.data.revoked).to.be.a('number'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout-others",
+            "description": "Revokes every other session of the user and returns the number of revoked sessions."
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('success is true', () => pm.expect(res.success).to.eql(true));",
+                  "pm.test('message is logged out', () => pm.expect(res.message).to.eql('logged out'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "Revokes the current session. The access token stops working immediately."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "adminPhone",
+      "value": "REPLACE_ME",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "REPLACE_ME",
+      "type": "string"
+    },
+    {
+      "key": "clientPhone",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clientPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "assistantPhone",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "assistantPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clientId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "assistantId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clientAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clientRefreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "assistantAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminAccessToken",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
