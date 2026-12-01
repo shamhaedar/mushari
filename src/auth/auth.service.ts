@@ -11,10 +11,10 @@ import * as bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UserService } from '../user/user.service.js';
-import { CreateUserDto } from './Dtos/create-user.dto.js';
-import { LoginDto } from './Dtos/login.dto.js';
+import { CreateUserDto } from './dto/create-user.dto.js';
+import { LoginDto } from './dto/login.dto.js';
 import { Role, UserStatus } from '../generated/prisma/enums.js';
-import { RefreshDto } from './Dtos/refresh.dto.js';
+import { RefreshDto } from './dto/refresh.dto.js';
 import { JwtPayload } from '../common/types/auth-user.type.js';
 
 
@@ -27,33 +27,33 @@ export class AuthService {
         private readonly userService: UserService,
     ) {}
 
-    async register(d: CreateUserDto) {
+    async register(dto: CreateUserDto) {
         const existingUser = await this.prisma.user.findUnique({
-            where: { phone: d.phone },
+            where: { phone: dto.phone },
         });
 
         if (existingUser) {
             throw new ConflictException('phone already exists');
         }
 
-        const passwordHash = await bcrypt.hash(d.password, 10);
+        const passwordHash = await bcrypt.hash(dto.password, 10);
 
-        const user = await this.userService.createUser(d, passwordHash);
+        const user = await this.userService.createUser(dto, passwordHash);
 
         return user;
     }
 
-    //1
-    private async validateUser(d: LoginDto) {
+    
+    private async validateUser(dto: LoginDto) {
         const user = await this.prisma.user.findUnique({
-            where: { phone: d.phone },
+            where: { phone: dto.phone },
         });
 
         if (!user) {
             throw new UnauthorizedException('invalid phone or password');
         }
 
-        const match = await bcrypt.compare(d.password, user.passwordHash);
+        const match = await bcrypt.compare(dto.password, user.passwordHash);
 
         if (!match) {
             throw new UnauthorizedException('invalid phone or password');
@@ -66,7 +66,7 @@ export class AuthService {
         return user;
     }
 
-    //2
+    
     private async signTokens(sessionId: number, userId: number, role: Role, secret: string) {
         const payload: JwtPayload = { sub: userId, role, sid: sessionId, state: UserStatus.ACTIVE };
 
@@ -79,7 +79,7 @@ export class AuthService {
         };
     }
 
-    //3
+    
     private hash(value: string) {
         return createHash('sha256').update(value).digest('hex');
     }
@@ -89,23 +89,32 @@ export class AuthService {
         return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
     }
 
-    //4
-    private async saveRefreshHash(userId: number, secret: string, userAgent?: string) {
+
+    private async saveRefreshHash(
+        userId: number, 
+        secret: string, 
+        userAgent?: string,
+        ip?: string,
+    ) {
         return this.prisma.session.create({
             data: {
                 userId,
                 refreshTokenHash: this.hash(secret),
                 userAgent: userAgent?.slice(0, 255),
+                ipAddress: ip?.replace('::ffff:', ''),
                 expiresAt: this.refreshExpiry(),
             },
         });
     }
 
-    async login(d: LoginDto, userAgent?: string) {
-        const user = await this.validateUser(d);
+    async login(dto: LoginDto, 
+        userAgent?: string,
+        ip?: string
+    ) {
+        const user = await this.validateUser(dto);
 
         const secret = randomBytes(48).toString('hex');
-        const session = await this.saveRefreshHash(user.id, secret, userAgent);
+        const session = await this.saveRefreshHash(user.id, secret, userAgent, ip);
 
         const tokens = await this.signTokens(session.id, user.id, user.role, secret);
 
@@ -120,16 +129,16 @@ export class AuthService {
         };
     }
 
-    async refresh(d: RefreshDto) {
-        //1
-        const [idPart, secret] = d.refreshToken.split('.');
+    async refresh(dto: RefreshDto) {
+        
+        const [idPart, secret] = dto.refreshToken.split('.');
         const sessionId = Number(idPart);
 
         if (!Number.isInteger(sessionId) || !secret) {
             throw new UnauthorizedException('invalid refresh token');
         }
 
-        //2
+        
         const session = await this.prisma.session.findUnique({
             where: { id: sessionId },
             include: { user: true },
@@ -237,7 +246,12 @@ export class AuthService {
         const sessions = await this.prisma.session.findMany({
             where: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
             orderBy: { createdAt: 'desc' },
-            select: { id: true, userAgent: true, createdAt: true, expiresAt: true },
+            select: { 
+                id: true, 
+                userAgent: true,
+                ipAddress: true,
+                createdAt: true, 
+                expiresAt: true },
         });
 
         return sessions.map((s) => ({ ...s, isCurrent: s.id === currentSessionId }));

@@ -9,6 +9,19 @@ const prisma = new PrismaClient({
 });
 
 async function main() {
+        const categories = [
+        { name: 'Car wash', hourlyRate: 1500 },
+        { name: 'shop', hourlyRate: 1000 },
+        { name: 'delivery', hourlyRate: 800 },
+    ];
+
+    for (const c of categories) {
+        await prisma.category.upsert({
+            where: { name: c.name },
+            update: {},
+            create: c,
+        });
+    }
     const phone = process.env.ADMIN_PHONE!;
     const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD!, 10);
 
