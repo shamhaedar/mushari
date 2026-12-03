@@ -24,16 +24,41 @@ enum TaskStatus {
   ACCEPTED
   ON_THE_WAY
   IN_PROGRESS
+  PENDING_CLIENT_REVIEW
+  AWAITING_PAYMENT
   COMPLETED
   CANCELLED
   REJECTED
 }
 
+enum PaymentMethod {
+  SHAM_CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum TransactionType {
-  TOPUP
-  PAYMENT
   EARNING
+  EXPENSE
+  COMMISSION
+  PAYOUT
   REFUND
+  ADJUSTMENT
+}
+
+enum SettlementStatus {
+  PENDING
+  PAID
 }
 
 enum VerificationStatus {
@@ -42,34 +67,60 @@ enum VerificationStatus {
   REJECTED
 }
 
+enum ExperienceLevel {
+  JUST_STARTING
+  SOME_EXPERIENCE
+  EXPERIENCED
+}
+
 enum NotificationType {
   TASK_STATUS
   NEW_MESSAGE
   VERIFICATION
+  PAYMENT
   WALLET
+  SUPPORT
+}
+
+enum SupportTopic {
+  BOOKING
+  PAYMENT
+  ACCOUNT
+  OTHER
+}
+
+enum SupportStatus {
+  OPEN
+  ANSWERED
+  CLOSED
 }
 
 model User {
-  id           Int        @id @default(autoincrement())
-  role         Role
-  userStatus   UserStatus @default(ACTIVE)
-  fullName     String?
-  phone        String     @unique
-  passwordHash String
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  id                Int        @id @default(autoincrement())
+  role              Role
+  userStatus        UserStatus @default(ACTIVE)
+  firstName         String
+  lastName          String
+  phone             String     @unique
+  passwordHash      String
+  preferredLanguage String     @default("en")
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
 
-  sessions              Session[]
-  wallet                Wallet?
-  assistantProfile      AssistantProfile?
-  clientTasks           Task[]                 @relation("TaskClient")
-  assistantTasks        Task[]                 @relation("TaskAssistant")
-  reviewsWritten        Review[]               @relation("ReviewClient")
-  reviewsReceived       Review[]               @relation("ReviewAssistant")
-  messages              Message[]
-  notifications         Notification[]
-  verificationsReviewed IdentityVerification[] @relation("VerificationReviewer")
-  statusChanges         TaskStatusLog[]
+  sessions               Session[]
+  wallet                 Wallet?
+  assistantProfile       AssistantProfile?
+  notificationPreference NotificationPreference?
+  clientTasks            Task[]                  @relation("TaskClient")
+  assistantTasks         Task[]                  @relation("TaskAssistant")
+  reviewsWritten         Review[]                @relation("ReviewClient")
+  reviewsReceived        Review[]                @relation("ReviewAssistant")
+  messages               Message[]
+  notifications          Notification[]
+  verificationsReviewed  IdentityVerification[]  @relation("VerificationReviewer")
+  paymentsReviewed       Payment[]               @relation("PaymentReviewer")
+  statusChanges          TaskStatusLog[]
+  supportTickets         SupportTicket[]
 }
 
 model Session {
@@ -88,6 +139,16 @@ model Session {
   @@index([expiresAt])
 }
 
+model NotificationPreference {
+  id             Int     @id @default(autoincrement())
+  userId         Int     @unique
+  taskOffers     Boolean @default(true)
+  taskStatus     Boolean @default(true)
+  productUpdates Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model Wallet {
   id      Int @id @default(autoincrement())
   userId  Int @unique
@@ -95,41 +156,87 @@ model Wallet {
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions Transaction[]
+  settlements  Settlement[]
 }
 
 model Transaction {
   id           Int             @id @default(autoincrement())
   walletId     Int
   taskId       Int?
+  settlementId Int?
   type         TransactionType
   amount       Int
   balanceAfter Int
   createdAt    DateTime        @default(now())
 
-  wallet Wallet @relation(fields: [walletId], references: [id])
-  task   Task?  @relation(fields: [taskId], references: [id])
+  wallet     Wallet      @relation(fields: [walletId], references: [id])
+  task       Task?       @relation(fields: [taskId], references: [id])
+  settlement Settlement? @relation(fields: [settlementId], references: [id])
 
   @@index([walletId, createdAt])
   @@index([taskId])
+  @@index([settlementId])
+}
+
+model Settlement {
+  id        Int              @id @default(autoincrement())
+  walletId  Int
+  amount    Int
+  status    SettlementStatus @default(PENDING)
+  paidAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  wallet       Wallet        @relation(fields: [walletId], references: [id])
+  transactions Transaction[]
+
+  @@index([walletId, status])
 }
 
 model AssistantProfile {
-  id              Int     @id @default(autoincrement())
-  userId          Int     @unique
-  bio             String  @default("")
+  id              Int              @id @default(autoincrement())
+  userId          Int              @unique
+  bio             String           @default("")
+  dateOfBirth     DateTime?
   city            String?
-  experienceYears Int?
+  experienceLevel ExperienceLevel?
+  extraServices   String[]         @default([])
   imageUrl        String?
-  ratingAvg       Float   @default(0)
-  ratingCount     Int     @default(0)
-  tasksDone       Int     @default(0)
-  isVerified      Boolean @default(false)
-  isAvailable     Boolean @default(true)
+  workArea        String?
+  ratingAvg       Float            @default(0)
+  ratingCount     Int              @default(0)
+  tasksDone       Int              @default(0)
+  isVerified      Boolean          @default(false)
+  isAvailable     Boolean          @default(true)
 
   user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   verifications IdentityVerification[]
+  services      AssistantService[]
+  availability  AvailabilitySlot[]
 
   @@index([isVerified, isAvailable, ratingAvg])
+}
+
+model AssistantService {
+  id          Int @id @default(autoincrement())
+  assistantId Int
+  categoryId  Int
+
+  assistant AssistantProfile @relation(fields: [assistantId], references: [id], onDelete: Cascade)
+  category  Category         @relation(fields: [categoryId], references: [id])
+
+  @@unique([assistantId, categoryId])
+}
+
+model AvailabilitySlot {
+  id          Int @id @default(autoincrement())
+  assistantId Int
+  dayOfWeek   Int
+  startMinute Int
+  endMinute   Int
+
+  assistant AssistantProfile @relation(fields: [assistantId], references: [id], onDelete: Cascade)
+
+  @@index([assistantId])
 }
 
 model IdentityVerification {
@@ -156,32 +263,45 @@ model Category {
   hourlyRate Int
   isActive   Boolean @default(true)
 
-  tasks Task[]
+  tasks      Task[]
+  assistants AssistantService[]
 }
 
 model Task {
-  id               Int        @id @default(autoincrement())
-  clientId         Int
-  assistantId      Int
-  categoryId       Int
-  description      String
-  attachmentUrl    String?
-  address          String
-  scheduledAt      DateTime
-  hours            Int
-  endsAt           DateTime
-  hourlyRate       Int
-  totalPrice       Int
-  commissionAmount Int
-  status           TaskStatus @default(PENDING)
-  report           String?
-  cancelReason     String?
-  createdAt        DateTime   @default(now())
-  updatedAt        DateTime   @updatedAt
+  id                  Int        @id @default(autoincrement())
+  clientId            Int
+  assistantId         Int
+  categoryId          Int
+  description         String
+  preferredStore      String?
+  pickupAddress       String?
+  address             String
+  attachmentUrl       String?
+  estimatedBudget     Int?
+  sendProgressUpdates Boolean    @default(true)
+  scheduledAt         DateTime
+  hours               Int
+  endsAt              DateTime
+  startedAt           DateTime?
+  completedAt         DateTime?
+  hourlyRate          Int
+  serviceFee          Int
+  purchasesTotal      Int        @default(0)
+  expensesTotal       Int        @default(0)
+  totalPrice          Int
+  commissionAmount    Int
+  status              TaskStatus @default(PENDING)
+  report              String?
+  cancelReason        String?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
 
   client       User            @relation("TaskClient", fields: [clientId], references: [id])
   assistant    User            @relation("TaskAssistant", fields: [assistantId], references: [id])
   category     Category        @relation(fields: [categoryId], references: [id])
+  steps        TaskStep[]
+  expenses     TaskExpense[]
+  payments     Payment[]
   proofs       TaskProof[]
   review       Review?
   chatRoom     ChatRoom?
@@ -190,6 +310,53 @@ model Task {
 
   @@index([clientId, status])
   @@index([assistantId, status, scheduledAt])
+  @@index([status, createdAt])
+}
+
+model TaskStep {
+  id          Int       @id @default(autoincrement())
+  taskId      Int
+  title       String
+  order       Int
+  isDone      Boolean   @default(false)
+  completedAt DateTime?
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, order])
+}
+
+model TaskExpense {
+  id          Int           @id @default(autoincrement())
+  taskId      Int
+  description String
+  amount      Int
+  receiptUrl  String?
+  status      ExpenseStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, status])
+}
+
+model Payment {
+  id                Int           @id @default(autoincrement())
+  taskId            Int
+  method            PaymentMethod @default(SHAM_CASH)
+  amount            Int
+  proofUrl          String
+  transferReference String?
+  status            PaymentStatus @default(PENDING)
+  rejectReason      String?
+  reviewedById      Int?
+  reviewedAt        DateTime?
+  createdAt         DateTime      @default(now())
+
+  task       Task  @relation(fields: [taskId], references: [id])
+  reviewedBy User? @relation("PaymentReviewer", fields: [reviewedById], references: [id])
+
+  @@index([taskId, status])
   @@index([status, createdAt])
 }
 
@@ -270,4 +437,17 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt])
+}
+
+model SupportTicket {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  topic     SupportTopic
+  message   String
+  status    SupportStatus @default(OPEN)
+  createdAt DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
 }

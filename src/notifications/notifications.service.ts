@@ -1,8 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { NotificationType, Prisma } from '../generated/prisma/browser.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { QueryNotificationsDto } from './dto/query-notifications.dto.js';
+import { UpdateNotificationPreferencesDto } from './dto/update-notification-preferences.dto.js';
 
+type NotificationPreferenceKey = 'taskOffers' | 'taskStatus' | 'productUpdates';
 
 interface CreateNotificationInput {
     userId: number;
@@ -10,6 +12,7 @@ interface CreateNotificationInput {
     title: string;
     body: string;
     taskId?: number;
+    preference?: NotificationPreferenceKey;
 }
 
 const NOTIFICATION_SELECT = {
@@ -28,7 +31,48 @@ export class NotificationsService {
 
     //1 used by other modules inside their own $transaction
     async create(tx: Prisma.TransactionClient, d: CreateNotificationInput) {
-        await tx.notification.create({ data: d });
+        const { preference, ...notification } = d;
+        if (preference) {
+            const preferences = await tx.notificationPreference.findUnique({
+                where: { userId: d.userId },
+                select: { taskOffers: true, taskStatus: true, productUpdates: true },
+            });
+            if (preferences && !preferences[preference]) {
+                return;
+            }
+        }
+        await tx.notification.create({ data: notification });
+    }
+
+    async getPreferences(userId: number) {
+        const preferences = await this.prisma.notificationPreference.findUnique({
+            where: { userId },
+        });
+        return preferences ?? {
+            taskOffers: true,
+            taskStatus: true,
+            productUpdates: false,
+        };
+    }
+
+    async updatePreferences(
+        userId: number,
+        d: UpdateNotificationPreferencesDto,
+    ) {
+        const data = {
+            ...(d.taskOffers !== undefined && { taskOffers: d.taskOffers }),
+            ...(d.taskStatus !== undefined && { taskStatus: d.taskStatus }),
+            ...(d.productUpdates !== undefined && { productUpdates: d.productUpdates }),
+        };
+        if (Object.keys(data).length === 0) {
+            throw new BadRequestException('at least one notification preference is required');
+        }
+
+        return this.prisma.notificationPreference.upsert({
+            where: { userId },
+            create: { userId, ...data },
+            update: data,
+        });
     }
 
     async findAll(userId: number, q: QueryNotificationsDto) {

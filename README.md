@@ -23,26 +23,45 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+Mushari's REST API is built with NestJS and Prisma ORM 7, backed by PostgreSQL.
 
 ## Project setup
 
+Requirements: Node.js, npm, and a running PostgreSQL database.
+
+1. Copy `.env.example` to `.env` and set `DATABASE_URL`, `JWT_SECRET`, and the admin seed credentials.
+2. Install dependencies and generate Prisma Client:
+
 ```bash
-$ npm install
+npm ci
+npm exec -- prisma generate
 ```
+
+3. For an empty database, create the schema and seed the admin account:
+
+```bash
+npm exec -- prisma migrate deploy
+npm exec -- prisma db seed
+```
+
+For an existing database using the previous schema, back it up first. Only if it matches the `0_init` baseline, mark that baseline as applied and run the alignment migration:
+
+```bash
+npm exec -- prisma migrate resolve --applied 0_init
+npm exec -- prisma migrate deploy
+npm exec -- prisma generate
+```
+
+The alignment migration preserves legacy names and transactions, sets the historical task service fee to zero, and maps assistant experience years to levels (0–1, 2–5, and 6+ years). Review these transformations before applying them to valuable data.
 
 ## Compile and run the project
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm run build
+npm run start:dev
 ```
+
+The API and Swagger UI are available at `http://localhost:3000` and `http://localhost:3000/docs`.
 
 ## Run tests
 

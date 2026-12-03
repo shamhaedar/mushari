@@ -31,7 +31,7 @@ export class AuthController {
     @Throttle({ default: { limit: 5, ttl: 60000 } })
     @ApiOperation({
         summary: 'Register a new user',
-        description: 'Creates a client or assistant account. fullName is optional during initial registration.',
+        description: 'Creates a client or assistant account using firstName and lastName, or the legacy fullName field.',
     })
     register(@Body() d: CreateUserDto) {
         return this.authService.register(d);

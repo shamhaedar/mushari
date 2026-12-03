@@ -19,8 +19,10 @@ import { QueryTasksDto } from './dto/query-tasks.dto.js';
 import * as authUserType from '../common/types/auth-user.type.js';
 import { ReasonDto } from './dto/reason.dto.js';
 import { ReportDto } from './dto/report.dto.js';
+import { CreateTaskStepDto } from './dto/create-task-step.dto.js';
+import { UpdateTaskStepDto } from './dto/update-task-step.dto.js';
+import { CreateTaskExpenseDto } from './dto/create-task-expense.dto.js';
 import { FilesInterceptor } from '@nestjs/platform-express/multer/interceptors/files.interceptor.js';
-import { memoryStorage } from 'multer';
 
 
 
@@ -93,6 +95,85 @@ export class TasksController {
     ) {
         return this.tasksService.complete(user, id, d);
     }
+
+    @Patch(':id/approve-completion')
+    @Auth(Role.CLIENT)
+    approveCompletion(
+        @CurrentUser() user: authUserType.AuthUser,
+        @Param('id', ParseIntPipe) id: number,
+    ) {
+        return this.tasksService.approveCompletion(user, id);
+    }
+
+    @Get(':id/steps')
+    @Auth()
+    getSteps(
+        @CurrentUser() user: authUserType.AuthUser,
+        @Param('id', ParseIntPipe) id: number,
+    ) {
+        return this.tasksService.getSteps(user, id);
+    }
+
+    @Post(':id/steps')
+    @Auth(Role.ASSISTANT)
+    addStep(
+        @CurrentUser() user: authUserType.AuthUser,
+        @Param('id', ParseIntPipe) id: number,
+        @Body() d: CreateTaskStepDto,
+    ) {
+        return this.tasksService.addStep(user, id, d);
+    }
+
+    @Patch(':id/steps/:stepId')
+    @Auth(Role.ASSISTANT)
+    updateStep(
+        @CurrentUser() user: authUserType.AuthUser,
+        @Param('id', ParseIntPipe) id: number,
+        @Param('stepId', ParseIntPipe) stepId: number,
+        @Body() d: UpdateTaskStepDto,
+    ) {
+        return this.tasksService.updateStep(user, id, stepId, d);
+    }
+
+    @Get(':id/expenses')
+    @Auth()
+    getExpenses(
+        @CurrentUser() user: authUserType.AuthUser,
+        @Param('id', ParseIntPipe) id: number,
+    ) {
+        return this.tasksService.getExpenses(user, id);
+    }
+
+    @Post(':id/expenses')
+    @Auth(Role.ASSISTANT)
+    createExpense(
+        @CurrentUser() user: authUserType.AuthUser,
+        @Param('id', ParseIntPipe) id: number,
+        @Body() d: CreateTaskExpenseDto,
+    ) {
+        return this.tasksService.createExpense(user, id, d);
+    }
+
+    @Patch(':id/expenses/:expenseId/approve')
+    @Auth(Role.CLIENT)
+    approveExpense(
+        @CurrentUser() user: authUserType.AuthUser,
+        @Param('id', ParseIntPipe) id: number,
+        @Param('expenseId', ParseIntPipe) expenseId: number,
+    ) {
+        return this.tasksService.reviewExpense(user, id, expenseId, true);
+    }
+
+    @Patch(':id/expenses/:expenseId/reject')
+    @Auth(Role.CLIENT)
+    rejectExpense(
+        @CurrentUser() user: authUserType.AuthUser,
+        @Param('id', ParseIntPipe) id: number,
+        @Param('expenseId', ParseIntPipe) expenseId: number,
+    ) {
+        return this.tasksService.reviewExpense(user, id, expenseId, false);
+    }
+
         @Post(':id/proofs')
     @Auth(Role.ASSISTANT)
     @UseInterceptors(

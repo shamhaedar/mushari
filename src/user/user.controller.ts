@@ -28,7 +28,7 @@ export class UserController {
     @Auth()
     @ApiOperation({
         summary: 'Get current authenticated user profile',
-        description: 'Returns user details, wallet balance, and assistant profile fields (including city and experienceYears) when applicable.',
+        description: 'Returns user details, wallet balance, and assistant profile fields when applicable.',
     })
     getMe(@CurrentUser('id') userId: number) {
         return this.userService.getMe(userId);
@@ -38,7 +38,7 @@ export class UserController {
     @Auth()
     @ApiOperation({
         summary: 'Update current user profile',
-        description: 'Updates user fields such as fullName after initial registration or during onboarding.',
+        description: 'Updates the user name, phone number, and preferred language after registration.',
     })
     updateMe(@CurrentUser('id') userId: number, @Body() d: UpdateUserDto) {
         return this.userService.updateMe(userId, d);

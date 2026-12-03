@@ -16,6 +16,7 @@ import { LoginDto } from './dto/login.dto.js';
 import { Role, UserStatus } from '../generated/prisma/enums.js';
 import { RefreshDto } from './dto/refresh.dto.js';
 import { JwtPayload } from '../common/types/auth-user.type.js';
+import { formatUserName } from '../common/utils/user-name.js';
 
 
 @Injectable()
@@ -121,7 +122,7 @@ export class AuthService {
         return {
             user: {
                 id: user.id,
-                fullName: user.fullName,
+                fullName: formatUserName(user.firstName, user.lastName),
                 phone: user.phone,
                 role: user.role,
             },

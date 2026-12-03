@@ -1,5 +1,6 @@
 import {
     BadRequestException,
+    ConflictException,
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
@@ -10,12 +11,15 @@ import { UpdateUserDto } from './dto/update-user.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { CreateUserDto } from '../auth/dto/create-user.dto.js';
 import { QueryUsersDto } from './dto/query-users.dto.js';
+import { formatUserName, splitUserName } from '../common/utils/user-name.js';
 
 
 const USER_SELECT = {
     id: true,
-    fullName: true,
+    firstName: true,
+    lastName: true,
     phone: true,
+    preferredLanguage: true,
     role: true,
     userStatus: true,
     createdAt: true,
@@ -26,21 +30,36 @@ export class UserService {
     constructor(private readonly prisma: PrismaService) {}
 
     async createUser(d: CreateUserDto, passwordHash: string) {
-        return this.prisma.user.create({
+        if (
+            (d.firstName === undefined) !== (d.lastName === undefined) ||
+            (d.fullName !== undefined && d.firstName !== undefined)
+        ) {
+            throw new BadRequestException(
+                'provide either fullName or both firstName and lastName',
+            );
+        }
+
+        const name =
+            d.firstName !== undefined && d.lastName !== undefined
+                ? { firstName: d.firstName, lastName: d.lastName }
+                : splitUserName(d.fullName ?? '');
+        const user = await this.prisma.user.create({
             data: {
                 role: d.role,
-                fullName: d.fullName?.trim() || null,
+                ...name,
                 phone: d.phone,
                 passwordHash,
                 wallet: { create: {} },
                 ...(d.role === Role.ASSISTANT && { assistantProfile: { create: {} } }),
             },
-            select: { id: true, fullName: true, phone: true, role: true },
+            select: { id: true, firstName: true, lastName: true, phone: true, role: true },
         });
+        const { firstName, lastName, ...userData } = user;
+        return { ...userData, fullName: formatUserName(firstName, lastName) };
     }
 
     async getMe(id: number) {
-        return this.prisma.user.findUniqueOrThrow({
+        const user = await this.prisma.user.findUniqueOrThrow({
             where: { id },
             select: {
                 ...USER_SELECT,
@@ -50,25 +69,85 @@ export class UserService {
                         id: true,
                         bio: true,
                         city: true,
-                        experienceYears: true,
+                        dateOfBirth: true,
+                        experienceLevel: true,
+                        extraServices: true,
                         imageUrl: true,
+                        workArea: true,
                         ratingAvg: true,
                         ratingCount: true,
                         tasksDone: true,
                         isVerified: true,
                         isAvailable: true,
+                        services: {
+                            select: {
+                                category: {
+                                    select: { id: true, name: true, hourlyRate: true },
+                                },
+                            },
+                            orderBy: { categoryId: 'asc' },
+                        },
+                        availability: {
+                            select: {
+                                dayOfWeek: true,
+                                startMinute: true,
+                                endMinute: true,
+                            },
+                            orderBy: [
+                                { dayOfWeek: 'asc' },
+                                { startMinute: 'asc' },
+                            ],
+                        },
                     },
                 },
             },
         });
+
+        const { firstName, lastName, ...userData } = user;
+        return { ...userData, fullName: formatUserName(firstName, lastName) };
     }
 
     async updateMe(id: number, d: UpdateUserDto) {
-        return this.prisma.user.update({
+        if (
+            (d.firstName === undefined) !== (d.lastName === undefined) ||
+            (d.fullName !== undefined && d.firstName !== undefined)
+        ) {
+            throw new BadRequestException(
+                'provide either fullName or both firstName and lastName',
+            );
+        }
+
+        const name =
+            d.firstName !== undefined && d.lastName !== undefined
+                ? { firstName: d.firstName, lastName: d.lastName }
+                : d.fullName === undefined
+                  ? {}
+                  : splitUserName(d.fullName);
+
+        if (d.phone !== undefined) {
+            const existingUser = await this.prisma.user.findUnique({
+                where: { phone: d.phone },
+                select: { id: true },
+            });
+
+            if (existingUser && existingUser.id !== id) {
+                throw new ConflictException('phone already exists');
+            }
+        }
+
+        const user = await this.prisma.user.update({
             where: { id },
-            data: { fullName: d.fullName },
+            data: {
+                ...name,
+                ...(d.phone !== undefined && { phone: d.phone }),
+                ...(d.preferredLanguage !== undefined && {
+                    preferredLanguage: d.preferredLanguage,
+                }),
+            },
             select: USER_SELECT,
         });
+        const { firstName, lastName, ...userData } = user;
+        return { ...userData, fullName: formatUserName(firstName, lastName) };
     }
 
     async changePassword(userId: number, sessionId: number, d: ChangePasswordDto) {
@@ -105,10 +184,11 @@ export class UserService {
     async findAll(q: QueryUsersDto) {
         const where: Prisma.UserWhereInput = {
             ...(q.role && { role: q.role }),
-            ...(q.status && { status: q.status }),
+            ...(q.status && { userStatus: q.status }),
             ...(q.search && {
                 OR: [
-                    { fullName: { contains: q.search, mode: 'insensitive' } },
+                    { firstName: { contains: q.search, mode: 'insensitive' } },
+                    { lastName: { contains: q.search, mode: 'insensitive' } },
                     { phone: { contains: q.search } },
                 ],
             }),
@@ -126,7 +206,10 @@ export class UserService {
         ]);
 
         return {
-            items,
+            items: items.map(({ firstName, lastName, ...item }) => ({
+                ...item,
+                fullName: formatUserName(firstName, lastName),
+            })),
             meta: {
                 total,
                 page: q.page,
@@ -146,6 +229,7 @@ export class UserService {
             throw new NotFoundException('user not found');
         }
 
-        return user;
+        const { firstName, lastName, ...userData } = user;
+        return { ...userData, fullName: formatUserName(firstName, lastName) };
     }
 }

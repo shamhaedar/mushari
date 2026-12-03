@@ -5,8 +5,9 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateReviewDto } from './dto/create-review.dto.js';
-import { Prisma, TaskStatus } from '../generated/prisma/browser.js';
+import { TaskStatus } from '../generated/prisma/browser.js';
 import { QueryReviewsDto } from './dto/query-reviews.dto.js';
+import { formatUserName } from '../common/utils/user-name.js';
 
 
 
@@ -91,7 +92,7 @@ export class ReviewsService {
         }
 
         //2
-        const [items, total] = await this.prisma.$transaction([
+        const [rows, total] = await this.prisma.$transaction([
             this.prisma.review.findMany({
                 where: { assistantId },
                 orderBy: { id: 'desc' },
@@ -102,11 +103,18 @@ export class ReviewsService {
                     rating: true,
                     comment: true,
                     createdAt: true,
-                    client: { select: { id: true, fullName: true } },
+                    client: { select: { id: true, firstName: true, lastName: true } },
                 },
             }),
             this.prisma.review.count({ where: { assistantId } }),
         ]);
+        const items = rows.map(({ client, ...review }) => ({
+            ...review,
+            client: {
+                id: client.id,
+                fullName: formatUserName(client.firstName, client.lastName),
+            },
+        }));
 
         //3
         const groups = await this.prisma.review.groupBy({

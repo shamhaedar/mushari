@@ -13,6 +13,9 @@ import { AssistantsModule } from './assistants/assistants.module.ts.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { ChatModule } from './chat/chat.module.js';
 import { VerificationModule } from './verification/verification.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
+import { SupportModule } from './support/support.module.js';
+import { AdminModule } from './admin/admin.module.js';
 
 
 @Module({
@@ -30,6 +33,9 @@ import { VerificationModule } from './verification/verification.module.js';
         NotificationsModule,
          ChatModule,
          VerificationModule,
+         PaymentsModule,
+         SupportModule,
+         AdminModule,
     ],
     providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

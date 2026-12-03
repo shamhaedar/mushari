@@ -9,9 +9,9 @@ export class LoginDto {
     @Matches(/^\+?[0-9]{8,15}$/, { message: 'phone must be a valid phone number' })
     phone: string;
 
-    @ApiProperty({ example: 'StrongPass123!', maxLength: 128 })
+    @ApiProperty({ example: 'StrongPass123!', maxLength: 64 })
     @IsString()
     @IsNotEmpty()
-    @MaxLength(128)
+    @MaxLength(64)
     password: string;
 }

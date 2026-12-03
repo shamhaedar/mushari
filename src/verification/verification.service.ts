@@ -13,6 +13,7 @@ import { NotificationType, Prisma, Role, VerificationStatus } from '../generated
 import { RejectVerificationDto } from './dto/reject-verification.dto.js';
 import { AuthUser } from '../common/types/auth-user.type.js';
 import { QueryVerificationsDto } from './dto/query-verifications.dto.js';
+import { formatUserName } from '../common/utils/user-name.js';
 
 
 const IDENTITY_DIR = join(process.cwd(), 'uploads', 'identity');
@@ -183,7 +184,7 @@ export class VerificationService {
                     assistant: {
                         select: {
                             userId: true,
-                            user: { select: { fullName: true, phone: true } },
+                            user: { select: { firstName: true, lastName: true, phone: true } },
                         },
                     },
                 },
@@ -201,7 +202,7 @@ export class VerificationService {
             createdAt: r.createdAt,
             reviewedAt: r.reviewedAt,
             assistantId: r.assistant.userId,
-            fullName: r.assistant.user.fullName,
+            fullName: formatUserName(r.assistant.user.firstName, r.assistant.user.lastName),
             phone: r.assistant.user.phone,
         }));
 

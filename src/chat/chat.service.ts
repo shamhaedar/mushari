@@ -10,6 +10,7 @@ import { NotificationsService } from '../notifications/notifications.service.js'
 import { QueryRoomsDto } from './dto/query-rooms.dto.js';
 import { QueryMessagesDto } from './dto/query-messages.dto.js';
 import { SendMessageDto } from './dto/send-message.dto.js';
+import { formatUserName } from '../common/utils/user-name.js';
 
 
 const OPEN_STATUSES: TaskStatus[] = [
@@ -17,6 +18,8 @@ const OPEN_STATUSES: TaskStatus[] = [
     TaskStatus.ACCEPTED,
     TaskStatus.ON_THE_WAY,
     TaskStatus.IN_PROGRESS,
+    TaskStatus.PENDING_CLIENT_REVIEW,
+    TaskStatus.AWAITING_PAYMENT,
 ];
 
 const MESSAGE_SELECT = {
@@ -70,8 +73,8 @@ export class ChatService {
                     task: {
                         select: {
                             status: true,
-                            client: { select: { id: true, fullName: true } },
-                            assistant: { select: { id: true, fullName: true } },
+                            client: { select: { id: true, firstName: true, lastName: true } },
+                            assistant: { select: { id: true, firstName: true, lastName: true } },
                         },
                     },
                     messages: {
@@ -94,7 +97,13 @@ export class ChatService {
             roomId: r.id,
             taskId: r.taskId,
             taskStatus: r.task.status,
-            otherUser: r.task.client.id === userId ? r.task.assistant : r.task.client,
+            otherUser: (() => {
+                const other = r.task.client.id === userId ? r.task.assistant : r.task.client;
+                return {
+                    id: other.id,
+                    fullName: formatUserName(other.firstName, other.lastName),
+                };
+            })(),
             lastMessage: r.messages[0] ?? null,
             unreadCount: r._count.messages,
         }));

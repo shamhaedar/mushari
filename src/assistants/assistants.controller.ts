@@ -5,6 +5,7 @@ import {
     Param,
     ParseIntPipe,
     Patch,
+    Put,
     Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -14,6 +15,8 @@ import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { UpdateAssistantDto } from './dto/update-assistant.dto.js';
 import { Role } from '../generated/prisma/enums.js';
 import { AvailabilityDto } from './dto/availability.dto.js';
+import { SetAssistantServicesDto } from './dto/set-assistant-services.dto.js';
+import { SetAvailabilitySlotsDto } from './dto/set-availability-slots.dto.js';
 import { Auth } from '../common/decorators/auth.decorator.js';
 
 
@@ -37,7 +40,7 @@ export class AssistantsController {
     @Auth(Role.ASSISTANT)
     @ApiOperation({
         summary: 'Update current assistant profile',
-        description: 'Updates assistant profile fields such as bio.',
+        description: 'Updates assistant profile details, experience, services, and work area.',
     })
     updateMe(@CurrentUser('id') userId: number, @Body() d: UpdateAssistantDto) {
         return this.assistantsService.updateMe(userId, d);
@@ -51,6 +54,36 @@ export class AssistantsController {
     })
     setAvailability(@CurrentUser('id') userId: number, @Body() d: AvailabilityDto) {
         return this.assistantsService.setAvailability(userId, d);
+    }
+
+    @Get('me/services')
+    @Auth(Role.ASSISTANT)
+    getMyServices(@CurrentUser('id') userId: number) {
+        return this.assistantsService.getServices(userId);
+    }
+
+    @Put('me/services')
+    @Auth(Role.ASSISTANT)
+    setMyServices(
+        @CurrentUser('id') userId: number,
+        @Body() d: SetAssistantServicesDto,
+    ) {
+        return this.assistantsService.setServices(userId, d);
+    }
+
+    @Get('me/availability-slots')
+    @Auth(Role.ASSISTANT)
+    getMyAvailabilitySlots(@CurrentUser('id') userId: number) {
+        return this.assistantsService.getAvailabilitySlots(userId);
+    }
+
+    @Put('me/availability-slots')
+    @Auth(Role.ASSISTANT)
+    setMyAvailabilitySlots(
+        @CurrentUser('id') userId: number,
+        @Body() d: SetAvailabilitySlotsDto,
+    ) {
+        return this.assistantsService.setAvailabilitySlots(userId, d);
     }
 
     @Get(':id')

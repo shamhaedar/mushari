@@ -1,5 +1,8 @@
+-- CreateSchema
+CREATE SCHEMA IF NOT EXISTS "public";
+
 -- CreateEnum
-CREATE TYPE "userStatus" AS ENUM ('ACTIVE', 'BANNED');
+CREATE TYPE "UserStatus" AS ENUM ('ACTIVE', 'BANNED');
 
 -- CreateEnum
 CREATE TYPE "Role" AS ENUM ('CLIENT', 'ASSISTANT', 'ADMIN');
@@ -20,11 +23,10 @@ CREATE TYPE "NotificationType" AS ENUM ('TASK_STATUS', 'NEW_MESSAGE', 'VERIFICAT
 CREATE TABLE "User" (
     "id" SERIAL NOT NULL,
     "role" "Role" NOT NULL,
-    "userStatus" "userStatus" NOT NULL DEFAULT 'ACTIVE',
-    "fullName" TEXT NOT NULL,
+    "userStatus" "UserStatus" NOT NULL DEFAULT 'ACTIVE',
+    "fullName" TEXT,
     "phone" TEXT NOT NULL,
     "passwordHash" TEXT NOT NULL,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -37,6 +39,7 @@ CREATE TABLE "Session" (
     "userId" INTEGER NOT NULL,
     "refreshTokenHash" TEXT NOT NULL,
     "userAgent" TEXT,
+    "ipAddress" TEXT,
     "expiresAt" TIMESTAMP(3) NOT NULL,
     "revokedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -48,7 +51,7 @@ CREATE TABLE "Session" (
 CREATE TABLE "Wallet" (
     "id" SERIAL NOT NULL,
     "userId" INTEGER NOT NULL,
-    "balance" DECIMAL(12,2) NOT NULL DEFAULT 0,
+    "balance" INTEGER NOT NULL DEFAULT 0,
 
     CONSTRAINT "Wallet_pkey" PRIMARY KEY ("id")
 );
@@ -59,8 +62,8 @@ CREATE TABLE "Transaction" (
     "walletId" INTEGER NOT NULL,
     "taskId" INTEGER,
     "type" "TransactionType" NOT NULL,
-    "amount" DECIMAL(12,2) NOT NULL,
-    "balanceAfter" DECIMAL(12,2) NOT NULL,
+    "amount" INTEGER NOT NULL,
+    "balanceAfter" INTEGER NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Transaction_pkey" PRIMARY KEY ("id")
@@ -71,6 +74,8 @@ CREATE TABLE "AssistantProfile" (
     "id" SERIAL NOT NULL,
     "userId" INTEGER NOT NULL,
     "bio" TEXT NOT NULL DEFAULT '',
+    "city" TEXT,
+    "experienceYears" INTEGER,
     "imageUrl" TEXT,
     "ratingAvg" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "ratingCount" INTEGER NOT NULL DEFAULT 0,
@@ -86,6 +91,8 @@ CREATE TABLE "IdentityVerification" (
     "id" SERIAL NOT NULL,
     "assistantId" INTEGER NOT NULL,
     "fileUrl" TEXT NOT NULL,
+    "backFileUrl" TEXT,
+    "selfieFileUrl" TEXT,
     "status" "VerificationStatus" NOT NULL DEFAULT 'PENDING',
     "rejectReason" TEXT,
     "reviewedById" INTEGER,
@@ -99,7 +106,7 @@ CREATE TABLE "IdentityVerification" (
 CREATE TABLE "Category" (
     "id" SERIAL NOT NULL,
     "name" TEXT NOT NULL,
-    "hourlyRate" DECIMAL(10,2) NOT NULL,
+    "hourlyRate" INTEGER NOT NULL,
     "isActive" BOOLEAN NOT NULL DEFAULT true,
 
     CONSTRAINT "Category_pkey" PRIMARY KEY ("id")
@@ -117,9 +124,9 @@ CREATE TABLE "Task" (
     "scheduledAt" TIMESTAMP(3) NOT NULL,
     "hours" INTEGER NOT NULL,
     "endsAt" TIMESTAMP(3) NOT NULL,
-    "hourlyRate" DECIMAL(10,2) NOT NULL,
-    "totalPrice" DECIMAL(12,2) NOT NULL,
-    "commissionAmount" DECIMAL(12,2) NOT NULL,
+    "hourlyRate" INTEGER NOT NULL,
+    "totalPrice" INTEGER NOT NULL,
+    "commissionAmount" INTEGER NOT NULL,
     "status" "TaskStatus" NOT NULL DEFAULT 'PENDING',
     "report" TEXT,
     "cancelReason" TEXT,
@@ -318,3 +325,4 @@ ALTER TABLE "Message" ADD CONSTRAINT "Message_senderId_fkey" FOREIGN KEY ("sende
 
 -- AddForeignKey
 ALTER TABLE "Notification" ADD CONSTRAINT "Notification_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+

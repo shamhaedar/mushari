@@ -4,18 +4,28 @@ import {
     Injectable,
     NotFoundException,
 } from '@nestjs/common';
-import { NotificationType, Prisma, Role, TaskStatus, TransactionType, UserStatus } from '../generated/prisma/browser.js';
+import {
+    ExpenseStatus,
+    NotificationType,
+    Prisma,
+    Role,
+    TaskStatus,
+    UserStatus,
+} from '../generated/prisma/browser.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { WalletService } from '../wallet/wallet.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { QueryTasksDto } from './dto/query-tasks.dto.js';
 import { AuthUser } from '../common/types/auth-user.type.js';
 import { ReportDto } from './dto/report.dto.js';
 import { ReasonDto } from './dto/reason.dto.js';
+import { CreateTaskStepDto } from './dto/create-task-step.dto.js';
+import { UpdateTaskStepDto } from './dto/update-task-step.dto.js';
+import { CreateTaskExpenseDto } from './dto/create-task-expense.dto.js';
 import { join } from 'node:path/win32';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { formatUserName } from '../common/utils/user-name.js';
 
 
 
@@ -26,22 +36,38 @@ const BUSY_STATUSES: TaskStatus[] = [
     TaskStatus.ACCEPTED,
     TaskStatus.ON_THE_WAY,
     TaskStatus.IN_PROGRESS,
+    TaskStatus.PENDING_CLIENT_REVIEW,
+    TaskStatus.AWAITING_PAYMENT,
 ];
 
 const TASK_INCLUDE = {
     category: { select: { id: true, name: true } },
-    client: { select: { id: true, fullName: true } },
-    assistant: { select: { id: true, fullName: true } },
+    client: { select: { id: true, firstName: true, lastName: true } },
+    assistant: { select: { id: true, firstName: true, lastName: true } },
 } satisfies Prisma.TaskInclude;
+
+const taskWithFullNames = <T extends {
+    client: { id: number; firstName: string; lastName: string };
+    assistant: { id: number; firstName: string; lastName: string };
+}>(task: T) => ({
+    ...task,
+    client: { id: task.client.id, fullName: formatUserName(task.client.firstName, task.client.lastName) },
+    assistant: {
+        id: task.assistant.id,
+        fullName: formatUserName(task.assistant.firstName, task.assistant.lastName),
+    },
+});
 const PROOFS_DIR = join(process.cwd(), 'uploads', 'proofs');
 const MAX_PROOFS = 5;
 const STATUS_MESSAGES: Partial<Record<TaskStatus, string>> = {
     [TaskStatus.ACCEPTED]: 'Your task was accepted',
-    [TaskStatus.REJECTED]: 'Your task was rejected and the amount was refunded',
+    [TaskStatus.REJECTED]: 'Your task was rejected',
     [TaskStatus.CANCELLED]: 'The task was cancelled',
     [TaskStatus.ON_THE_WAY]: 'Your assistant is on the way',
     [TaskStatus.IN_PROGRESS]: 'Your task has started',
     [TaskStatus.COMPLETED]: 'Your task is completed',
+    [TaskStatus.PENDING_CLIENT_REVIEW]: 'Your task is ready for review',
+    [TaskStatus.AWAITING_PAYMENT]: 'Your task is awaiting payment',
 };
 
 const IMAGE_TYPES = [
@@ -66,7 +92,6 @@ const IMAGE_TYPES = [
 export class TasksService {
     constructor(
         private readonly prisma: PrismaService,
-        private readonly walletService: WalletService,
         private readonly notificationsService: NotificationsService,
     ) {}
 
@@ -88,7 +113,7 @@ export class TasksService {
 
         //3
         const assistant = await this.prisma.user.findFirst({
-            where: { id: d.assistantId, role: Role.ASSISTANT, status: UserStatus.ACTIVE },
+            where: { id: d.assistantId, role: Role.ASSISTANT, userStatus: UserStatus.ACTIVE },
             select: {
                 id: true,
                 assistantProfile: { select: { isVerified: true, isAvailable: true } },
@@ -141,10 +166,16 @@ export class TasksService {
                     categoryId: d.categoryId,
                     description: d.description,
                     address: d.address,
+                    attachmentUrl: d.attachmentUrl,
+                    preferredStore: d.preferredStore,
+                    pickupAddress: d.pickupAddress,
+                    estimatedBudget: d.estimatedBudget,
+                    sendProgressUpdates: d.sendProgressUpdates,
                     scheduledAt: d.scheduledAt,
                     hours: d.hours,
                     endsAt,
                     hourlyRate,
+                    serviceFee: 0,
                     totalPrice,
                     commissionAmount,
                     statusLogs: {
@@ -156,23 +187,16 @@ export class TasksService {
             });
 
             //5.4
-            await this.walletService.debit(
-                tx,
-                clientId,
-                totalPrice,
-                TransactionType.PAYMENT,
-                task.id,
-            );
-                        //5.5
             await this.notificationsService.create(tx, {
                 userId: d.assistantId,
                 type: NotificationType.TASK_STATUS,
                 title: 'New booking request',
                 body: `You have a new booking request (task #${task.id})`,
                 taskId: task.id,
+                preference: 'taskOffers',
             });
 
-            return task;
+            return taskWithFullNames(task);
         });
     }
 
@@ -197,7 +221,7 @@ export class TasksService {
         ]);
 
         return {
-            items,
+            items: items.map(taskWithFullNames),
             meta: {
                 total,
                 page: q.page,
@@ -214,6 +238,19 @@ export class TasksService {
             include: {
                 ...TASK_INCLUDE,
                 proofs: { select: { id: true, imageUrl: true, createdAt: true } },
+                payments: {
+                    orderBy: { createdAt: 'desc' },
+                    select: {
+                        id: true,
+                        amount: true,
+                        method: true,
+                        transferReference: true,
+                        status: true,
+                        rejectReason: true,
+                        reviewedAt: true,
+                        createdAt: true,
+                    },
+                },
                 statusLogs: {
                     orderBy: { createdAt: 'asc' },
                     select: {
@@ -226,6 +263,8 @@ export class TasksService {
                 },
                 review: { select: { rating: true, comment: true, createdAt: true } },
                 chatRoom: { select: { id: true } },
+                steps: { orderBy: [{ order: 'asc' }, { id: 'asc' }] },
+                expenses: { orderBy: { createdAt: 'asc' } },
             },
         });
 
@@ -242,8 +281,226 @@ export class TasksService {
             throw new NotFoundException('task not found');
         }
 
-        return task;
+        return taskWithFullNames(task);
     }
+
+    async getSteps(user: AuthUser, taskId: number) {
+        const task = await this.prisma.task.findUnique({
+            where: { id: taskId },
+            select: { clientId: true, assistantId: true },
+        });
+        if (
+            !task ||
+            (user.role !== Role.ADMIN &&
+                task.clientId !== user.id &&
+                task.assistantId !== user.id)
+        ) {
+            throw new NotFoundException('task not found');
+        }
+
+        return this.prisma.taskStep.findMany({
+            where: { taskId },
+            orderBy: [{ order: 'asc' }, { id: 'asc' }],
+        });
+    }
+
+    async addStep(user: AuthUser, taskId: number, d: CreateTaskStepDto) {
+        return this.prisma.$transaction(async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(4, ${taskId}::int)`;
+            const task = await tx.task.findUnique({
+                where: { id: taskId },
+                select: { assistantId: true, status: true },
+            });
+            if (!task || task.assistantId !== user.id) {
+                throw new NotFoundException('task not found');
+            }
+            if (task.status !== TaskStatus.IN_PROGRESS) {
+                throw new ConflictException('steps can only be added while the task is in progress');
+            }
+
+            return tx.taskStep.create({
+                data: { taskId, title: d.title, order: d.order },
+            });
+        });
+    }
+
+    async updateStep(
+        user: AuthUser,
+        taskId: number,
+        stepId: number,
+        d: UpdateTaskStepDto,
+    ) {
+        if (
+            d.title === undefined &&
+            d.order === undefined &&
+            d.isDone === undefined
+        ) {
+            throw new BadRequestException('at least one task step field is required');
+        }
+
+        return this.prisma.$transaction(async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(4, ${taskId}::int)`;
+            const task = await tx.task.findUnique({
+                where: { id: taskId },
+                select: { assistantId: true, status: true },
+            });
+            if (!task || task.assistantId !== user.id) {
+                throw new NotFoundException('task not found');
+            }
+            if (task.status !== TaskStatus.IN_PROGRESS) {
+                throw new ConflictException('steps can only be updated while the task is in progress');
+            }
+
+            const step = await tx.taskStep.findFirst({
+                where: { id: stepId, taskId },
+                select: { id: true },
+            });
+            if (!step) {
+                throw new NotFoundException('task step not found');
+            }
+
+            return tx.taskStep.update({
+                where: { id: stepId },
+                data: {
+                    ...(d.title !== undefined && { title: d.title }),
+                    ...(d.order !== undefined && { order: d.order }),
+                    ...(d.isDone !== undefined && {
+                        isDone: d.isDone,
+                        completedAt: d.isDone ? new Date() : null,
+                    }),
+                },
+            });
+        });
+    }
+
+    async getExpenses(user: AuthUser, taskId: number) {
+        const task = await this.prisma.task.findUnique({
+            where: { id: taskId },
+            select: { clientId: true, assistantId: true },
+        });
+        if (
+            !task ||
+            (user.role !== Role.ADMIN &&
+                task.clientId !== user.id &&
+                task.assistantId !== user.id)
+        ) {
+            throw new NotFoundException('task not found');
+        }
+
+        return this.prisma.taskExpense.findMany({
+            where: { taskId },
+            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        });
+    }
+
+    async createExpense(user: AuthUser, taskId: number, d: CreateTaskExpenseDto) {
+        return this.prisma.$transaction(async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(4, ${taskId}::int)`;
+            const task = await tx.task.findUnique({
+                where: { id: taskId },
+                select: { assistantId: true, clientId: true, status: true },
+            });
+            if (!task || task.assistantId !== user.id) {
+                throw new NotFoundException('task not found');
+            }
+            if (
+                task.status !== TaskStatus.IN_PROGRESS &&
+                task.status !== TaskStatus.PENDING_CLIENT_REVIEW
+            ) {
+                throw new ConflictException('expenses can only be submitted before task payment');
+            }
+
+            const expense = await tx.taskExpense.create({
+                data: {
+                    taskId,
+                    description: d.description,
+                    amount: d.amount,
+                    receiptUrl: d.receiptUrl,
+                },
+            });
+            await this.notificationsService.create(tx, {
+                userId: task.clientId,
+                type: NotificationType.PAYMENT,
+                title: `Expense submitted for task #${taskId}`,
+                body: `An expense of ${d.amount} is waiting for your review`,
+                taskId,
+            });
+            return expense;
+        });
+    }
+
+    async reviewExpense(
+        user: AuthUser,
+        taskId: number,
+        expenseId: number,
+        approved: boolean,
+    ) {
+        return this.prisma.$transaction(async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(4, ${taskId}::int)`;
+            const task = await tx.task.findUnique({
+                where: { id: taskId },
+                select: { clientId: true, assistantId: true, status: true },
+            });
+            if (!task || task.clientId !== user.id) {
+                throw new NotFoundException('task not found');
+            }
+            if (
+                task.status !== TaskStatus.IN_PROGRESS &&
+                task.status !== TaskStatus.PENDING_CLIENT_REVIEW
+            ) {
+                throw new ConflictException('expenses can no longer be reviewed');
+            }
+
+            const expense = await tx.taskExpense.findFirst({
+                where: { id: expenseId, taskId },
+            });
+            if (!expense) {
+                throw new NotFoundException('task expense not found');
+            }
+            if (expense.status !== ExpenseStatus.PENDING) {
+                throw new ConflictException('expense is no longer pending review');
+            }
+
+            const status = approved ? ExpenseStatus.APPROVED : ExpenseStatus.REJECTED;
+            const changed = await tx.taskExpense.updateMany({
+                where: { id: expenseId, taskId, status: ExpenseStatus.PENDING },
+                data: { status },
+            });
+            if (changed.count === 0) {
+                throw new ConflictException('expense is no longer pending review');
+            }
+
+            if (approved) {
+                const taskTotals = await tx.task.findUniqueOrThrow({
+                    where: { id: taskId },
+                    select: { totalPrice: true, expensesTotal: true },
+                });
+                if (
+                    taskTotals.totalPrice + expense.amount > 2147483647 ||
+                    taskTotals.expensesTotal + expense.amount > 2147483647
+                ) {
+                    throw new BadRequestException('approved expenses exceed the task amount limit');
+                }
+                await tx.task.update({
+                    where: { id: taskId },
+                    data: {
+                        totalPrice: { increment: expense.amount },
+                        expensesTotal: { increment: expense.amount },
+                    },
+                });
+            }
+
+            await this.notificationsService.create(tx, {
+                userId: task.assistantId,
+                type: NotificationType.PAYMENT,
+                title: `Expense ${approved ? 'approved' : 'rejected'}`,
+                body: `Your expense for task #${taskId} was ${approved ? 'approved' : 'rejected'}`,
+                taskId,
+            });
+            return { message: `expense ${approved ? 'approved' : 'rejected'}` };
+        });
+    }
+
         async addProofs(user: AuthUser, id: number, files: { buffer: Buffer }[]) {
         //1
         if (!files?.length) {
@@ -336,9 +593,18 @@ export class TasksService {
     }
 
     complete(user: AuthUser, id: number, d: ReportDto) {
-        return this.changeStatus(user, id, TaskStatus.COMPLETED, [TaskStatus.IN_PROGRESS], {
+        return this.changeStatus(user, id, TaskStatus.PENDING_CLIENT_REVIEW, [TaskStatus.IN_PROGRESS], {
             report: d.report,
         });
+    }
+
+    approveCompletion(user: AuthUser, id: number) {
+        return this.changeStatus(
+            user,
+            id,
+            TaskStatus.AWAITING_PAYMENT,
+            [TaskStatus.PENDING_CLIENT_REVIEW],
+        );
     }
 
     private async changeStatus(
@@ -349,10 +615,18 @@ export class TasksService {
         data: Prisma.TaskUpdateManyMutationInput = {},
     ) {
         return this.prisma.$transaction(async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(4, ${id}::int)`;
             //1
             const task = await tx.task.findUnique({ where: { id } });
 
             if (!task || (task.clientId !== user.id && task.assistantId !== user.id)) {
+                throw new NotFoundException('task not found');
+            }
+
+            if (
+                (to === TaskStatus.PENDING_CLIENT_REVIEW && task.assistantId !== user.id) ||
+                (to === TaskStatus.AWAITING_PAYMENT && task.clientId !== user.id)
+            ) {
                 throw new NotFoundException('task not found');
             }
 
@@ -362,8 +636,17 @@ export class TasksService {
                     `cannot change status from ${task.status} to ${to}`,
                 );
             }
+
+            if (to === TaskStatus.AWAITING_PAYMENT) {
+                const pendingExpenses = await tx.taskExpense.count({
+                    where: { taskId: id, status: ExpenseStatus.PENDING },
+                });
+                if (pendingExpenses > 0) {
+                    throw new ConflictException('review all task expenses before approving completion');
+                }
+            }
                         //2.1
-            if (to === TaskStatus.COMPLETED) {
+            if (to === TaskStatus.PENDING_CLIENT_REVIEW) {
                 const proofs = await tx.taskProof.count({ where: { taskId: id } });
 
                 if (proofs === 0) {
@@ -400,35 +683,13 @@ export class TasksService {
                 title: `Task #${id} update`,
                 body: STATUS_MESSAGES[to] ?? 'Task status changed',
                 taskId: id,
+                preference: 'taskStatus',
             });
             //5
-            if (to === TaskStatus.REJECTED || to === TaskStatus.CANCELLED) {
-                await this.walletService.credit(
-                    tx,
-                    task.clientId,
-                    task.totalPrice,
-                    TransactionType.REFUND,
-                    id,
-                );
-            }
-
-            if (to === TaskStatus.COMPLETED) {
-                await this.walletService.credit(
-                    tx,
-                    task.assistantId,
-                    task.totalPrice - task.commissionAmount,
-                    TransactionType.EARNING,
-                    id,
-                );
-
-                await tx.assistantProfile.update({
-                    where: { userId: task.assistantId },
-                    data: { tasksDone: { increment: 1 } },
-                });
-            }
-
             //6
-            return tx.task.findUniqueOrThrow({ where: { id }, include: TASK_INCLUDE });
+            return taskWithFullNames(
+                await tx.task.findUniqueOrThrow({ where: { id }, include: TASK_INCLUDE }),
+            );
         });
     }
 }

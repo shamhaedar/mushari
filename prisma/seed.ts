@@ -24,13 +24,15 @@ async function main() {
     }
     const phone = process.env.ADMIN_PHONE!;
     const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD!, 10);
+    const [firstName, ...lastName] = (process.env.ADMIN_FULL_NAME ?? 'Admin').trim().split(/\s+/);
 
     await prisma.user.upsert({
         where: { phone },
         update: {},
         create: {
             role: Role.ADMIN,
-            fullName: process.env.ADMIN_FULL_NAME ?? 'Admin',
+            firstName,
+            lastName: lastName.join(' '),
             phone,
             passwordHash,
             wallet: { create: {} },
