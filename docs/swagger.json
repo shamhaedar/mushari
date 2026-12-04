@@ -1,0 +1,5808 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Mishwari API",
+    "version": "1.0",
+    "description": "Hourly personal-assistant platform API (NestJS + Prisma + PostgreSQL).\n\nGenerated from the 98 controller routes in the source archive (paths, methods, roles, rate limits) and the request examples in the Postman collection. The running app also serves live Swagger UI at `/docs` (`SwaggerModule.setup('docs')` in `src/main.ts`). All successful responses are wrapped by `ResponseInterceptor` as `{ success: true, data }`; errors by `AllExceptionsFilter`. Money values are integer cents."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local (no global prefix)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Admin dashboards"
+    },
+    {
+      "name": "Assistants"
+    },
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Categories"
+    },
+    {
+      "name": "Chat"
+    },
+    {
+      "name": "Notifications"
+    },
+    {
+      "name": "Payments"
+    },
+    {
+      "name": "Reviews"
+    },
+    {
+      "name": "Support"
+    },
+    {
+      "name": "Tasks"
+    },
+    {
+      "name": "Users"
+    },
+    {
+      "name": "Verification"
+    },
+    {
+      "name": "Wallet"
+    }
+  ],
+  "paths": {
+    "/admin/analytics/overview": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Analytics Overview (30 days)",
+        "operationId": "getAdminAnalyticsOverview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/operations/summary": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Operations Summary",
+        "operationId": "getAdminOperationsSummary",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/operations/requests": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "List Operations Requests",
+        "operationId": "getAdminOperationsRequests",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/operations/requests/{id}/assign": {
+      "patch": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Assign / Reassign Request",
+        "operationId": "patchAdminOperationsRequestsByIdAssign",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assistantId": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "assistantId": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/operations/requests/{id}": {
+      "patch": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Edit Request Details",
+        "operationId": "patchAdminOperationsRequestsById",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "description": "Updated by admin during Postman test"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/operations/requests/{id}/cancel": {
+      "patch": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Force Cancel Request",
+        "operationId": "patchAdminOperationsRequestsByIdCancel",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "reason": "Admin cancellation test"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/accounts/summary": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Accounts Summary",
+        "operationId": "getAdminAccountsSummary",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/accounts": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "List Accounts",
+        "operationId": "getAdminAccounts",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/finance/summary": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Finance Summary",
+        "operationId": "getAdminFinanceSummary",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/finance/settings": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Get Finance Settings",
+        "operationId": "getAdminFinanceSettings",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Update Finance Settings",
+        "operationId": "patchAdminFinanceSettings",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "commissionRatePercent": {
+                    "type": "integer"
+                  },
+                  "categoryRates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "categoryId": {
+                          "type": "integer"
+                        },
+                        "hourlyRate": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "commissionRatePercent": 20,
+                "categoryRates": [
+                  {
+                    "categoryId": 1,
+                    "hourlyRate": "string"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/finance/transactions": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "List Finance Transactions",
+        "operationId": "getAdminFinanceTransactions",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/finance/settlements/summary": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Settlement Summary",
+        "operationId": "getAdminFinanceSettlementsSummary",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/quality": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Quality Summary",
+        "operationId": "getAdminQuality",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/audit-logs": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Audit Logs",
+        "operationId": "getAdminAuditLogs",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/payments/{id}/refund": {
+      "post": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Refund Verified Payment",
+        "operationId": "postAdminPaymentsByIdRefund",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/admin/admin.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  },
+                  "transferReference": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "reason": "Postman refund test after payment approval",
+                "transferReference": "POSTMAN-REFUND-1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assistants": {
+      "get": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "List verified active assistants",
+        "operationId": "getAssistants",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/assistants/assistants.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assistants/me": {
+      "patch": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "Update current assistant profile",
+        "operationId": "patchAssistantsMe",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/assistants/assistants.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bio": {
+                    "type": "string"
+                  },
+                  "dateOfBirth": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "experienceLevel": {
+                    "type": "string"
+                  },
+                  "extraServices": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "imageUrl": {
+                    "type": "string"
+                  },
+                  "workArea": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "bio": "Postman test assistant profile",
+                "dateOfBirth": "1995-05-10T00:00:00.000Z",
+                "city": "Aleppo",
+                "experienceLevel": "EXPERIENCED",
+                "extraServices": [
+                  "Shopping",
+                  "Delivery"
+                ],
+                "imageUrl": "https://example.com/avatar.png",
+                "workArea": "Aleppo city center"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assistants/me/avatar": {
+      "post": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "Upload Assistant Avatar",
+        "operationId": "postAssistantsMeAvatar",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/assistants/assistants.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "avatar": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assistants/me/availability": {
+      "patch": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "Toggle current assistant availability",
+        "operationId": "patchAssistantsMeAvailability",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/assistants/assistants.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isAvailable": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "isAvailable": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assistants/me/services": {
+      "get": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "Get My Services",
+        "operationId": "getAssistantsMeServices",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/assistants/assistants.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "Set My Services",
+        "operationId": "putAssistantsMeServices",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/assistants/assistants.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "categoryIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "categoryIds": [
+                  1
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assistants/me/availability-slots": {
+      "get": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "Get My Availability Slots",
+        "operationId": "getAssistantsMeAvailabilitySlots",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/assistants/assistants.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "Set My Availability Slots",
+        "operationId": "putAssistantsMeAvailabilitySlots",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/assistants/assistants.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "slots": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "dayOfWeek": {
+                          "type": "integer"
+                        },
+                        "startMinute": {
+                          "type": "integer"
+                        },
+                        "endMinute": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "slots": [
+                  {
+                    "dayOfWeek": 0,
+                    "startMinute": 540,
+                    "endMinute": 1020
+                  },
+                  {
+                    "dayOfWeek": 1,
+                    "startMinute": 540,
+                    "endMinute": 1020
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assistants/{id}": {
+      "get": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "Get verified assistant public profile by user ID",
+        "operationId": "getAssistantsById",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/assistants/assistants.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assistants/{id}/verify": {
+      "patch": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "Mark an assistant profile as verified (Admin only)",
+        "operationId": "patchAssistantsByIdVerify",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/assistants/assistants.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Register a new user",
+        "operationId": "postAuthRegister",
+        "security": [],
+        "x-roles": [
+          "PUBLIC"
+        ],
+        "description": "Access: **public** (no token).\n\nRate limit: 5 requests / 60s per IP (global default 100/60s).\n\nSource: `src/auth/auth.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "firstName": {
+                    "type": "string"
+                  },
+                  "lastName": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "firstName": "Postman",
+                "lastName": "Client",
+                "phone": "+963991234567",
+                "password": "StrongPass123!",
+                "role": "CLIENT"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login with phone and password",
+        "operationId": "postAuthLogin",
+        "security": [],
+        "x-roles": [
+          "PUBLIC"
+        ],
+        "description": "Access: **public** (no token).\n\nRate limit: 5 requests / 60s per IP (global default 100/60s).\n\nSource: `src/auth/auth.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "phone": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "phone": "+963991234567",
+                "password": "StrongPass123!"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Rotate refresh token and issue new access token",
+        "operationId": "postAuthRefresh",
+        "security": [],
+        "x-roles": [
+          "PUBLIC"
+        ],
+        "description": "Access: **public** (no token).\n\nRate limit: 5 requests / 60s per IP (global default 100/60s).\n\nSource: `src/auth/auth.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "refreshToken": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Logout current session",
+        "operationId": "postAuthLogout",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/auth/auth.controller.ts`",
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/logout-others": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Revoke all other active sessions for current user",
+        "operationId": "postAuthLogoutOthers",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/auth/auth.controller.ts`",
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/sessions": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "List active sessions for current user",
+        "operationId": "getAuthSessions",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/auth/auth.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/sessions/{id}": {
+      "delete": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Revoke one active session for the current user",
+        "operationId": "deleteAuthSessionsById",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/auth/auth.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/block/{id}": {
+      "patch": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Block a user and revoke active sessions (Admin only)",
+        "operationId": "patchAuthBlockById",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/auth/auth.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/auth/unban/{id}": {
+      "patch": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Unblock a user (Admin only)",
+        "operationId": "patchAuthUnbanById",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/auth/auth.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/categories": {
+      "get": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "List Active Categories",
+        "operationId": "getCategories",
+        "security": [],
+        "x-roles": [
+          "PUBLIC"
+        ],
+        "description": "Access: **public** (no token).\n\nSource: `src/categories/categories.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "Create Test Category (Admin)",
+        "operationId": "postCategories",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/categories/categories.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "hourlyRate": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "name": "Postman Test Category 1",
+                "hourlyRate": 1500
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/categories/all": {
+      "get": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "List All Categories (Admin)",
+        "operationId": "getCategoriesAll",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/categories/categories.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/categories/{id}": {
+      "get": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "Get Category by ID",
+        "operationId": "getCategoriesById",
+        "security": [],
+        "x-roles": [
+          "PUBLIC"
+        ],
+        "description": "Access: **public** (no token).\n\nSource: `src/categories/categories.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "Update Test Category (Admin)",
+        "operationId": "patchCategoriesById",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/categories/categories.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "hourlyRate": {
+                    "type": "integer"
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "name": "Postman Updated Category 1",
+                "hourlyRate": 1500,
+                "isActive": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Categories"
+        ],
+        "summary": "Delete Test Category (Admin)",
+        "operationId": "deleteCategoriesById",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/categories/categories.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/chat/rooms": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "List Chat Rooms",
+        "operationId": "getChatRooms",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT"
+        ],
+        "description": "Access: **CLIENT / ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/chat/chat.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/chat/tasks/{taskId}/messages": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Get Task Messages",
+        "operationId": "getChatTasksByTaskidMessages",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT"
+        ],
+        "description": "Access: **CLIENT / ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/chat/chat.controller.ts`",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Send Chat Message",
+        "operationId": "postChatTasksByTaskidMessages",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT"
+        ],
+        "description": "Access: **CLIENT / ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nRate limit: 20 requests / 60s per IP (global default 100/60s).\n\nSource: `src/chat/chat.controller.ts`",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "content": "Hello from Postman test."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/chat/tasks/{taskId}/read": {
+      "patch": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Mark Task Chat As Read",
+        "operationId": "patchChatTasksByTaskidRead",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT"
+        ],
+        "description": "Access: **CLIENT / ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/chat/chat.controller.ts`",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "List current user notifications",
+        "operationId": "getNotifications",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/notifications/notifications.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications/unread-count": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Get unread notifications count",
+        "operationId": "getNotificationsUnreadCount",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/notifications/notifications.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications/preferences": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Get Notification Preferences",
+        "operationId": "getNotificationsPreferences",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/notifications/notifications.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Update Notification Preferences",
+        "operationId": "patchNotificationsPreferences",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/notifications/notifications.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "taskOffers": {
+                    "type": "boolean"
+                  },
+                  "taskStatus": {
+                    "type": "boolean"
+                  },
+                  "productUpdates": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "taskOffers": true,
+                "taskStatus": true,
+                "productUpdates": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications/read-all": {
+      "patch": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Mark all current user notifications as read",
+        "operationId": "patchNotificationsReadAll",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/notifications/notifications.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications/{id}/read": {
+      "patch": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Mark a specific notification as read",
+        "operationId": "patchNotificationsByIdRead",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/notifications/notifications.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/payments/tasks/{taskId}": {
+      "post": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Submit payment proof for a task",
+        "operationId": "postPaymentsTasksByTaskid",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT"
+        ],
+        "description": "Access: **CLIENT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/payments/payments.controller.ts`",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "proof": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "transferReference": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/payments": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "List task payments for admin review",
+        "operationId": "getPayments",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/payments/payments.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/payments/{id}/proof": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "View submitted payment proof (Admin only)",
+        "operationId": "getPaymentsByIdProof",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/payments/payments.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/payments/{id}/approve": {
+      "patch": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Verify payment and complete the task (Admin only)",
+        "operationId": "patchPaymentsByIdApprove",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/payments/payments.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/payments/{id}/reject": {
+      "patch": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Reject payment proof (Admin only)",
+        "operationId": "patchPaymentsByIdReject",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/payments/payments.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "reason": "Transfer receipt is not readable."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reviews": {
+      "post": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Create Review (Client)",
+        "operationId": "postReviews",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT"
+        ],
+        "description": "Access: **CLIENT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/reviews/reviews.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "taskId": {
+                    "type": "integer"
+                  },
+                  "rating": {
+                    "type": "integer"
+                  },
+                  "comment": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "taskId": 1,
+                "rating": 5,
+                "comment": "Great service - Postman test."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reviews/assistant/{assistantId}": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "List Assistant Reviews",
+        "operationId": "getReviewsAssistantByAssistantid",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/reviews/reviews.controller.ts`",
+        "parameters": [
+          {
+            "name": "assistantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/support-tickets": {
+      "post": {
+        "tags": [
+          "Support"
+        ],
+        "summary": "Create Support Ticket",
+        "operationId": "postSupportTickets",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/support/support.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "topic": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "topic": "OTHER",
+                "message": "Postman test support request."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Support"
+        ],
+        "summary": "List My Support Tickets",
+        "operationId": "getSupportTickets",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/support/support.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/support-tickets/{id}": {
+      "get": {
+        "tags": [
+          "Support"
+        ],
+        "summary": "Get Support Ticket",
+        "operationId": "getSupportTicketsById",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/support/support.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/support-tickets/{id}/status": {
+      "patch": {
+        "tags": [
+          "Support"
+        ],
+        "summary": "Update Support Ticket Status (Admin)",
+        "operationId": "patchSupportTicketsByIdStatus",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/support/support.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "status": "ANSWERED"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Create Task (Client)",
+        "operationId": "postTasks",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT"
+        ],
+        "description": "Access: **CLIENT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assistantId": {
+                    "type": "integer"
+                  },
+                  "categoryId": {
+                    "type": "integer"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "scheduledAt": {
+                    "type": "string"
+                  },
+                  "hours": {
+                    "type": "integer"
+                  },
+                  "sendProgressUpdates": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "assistantId": 1,
+                "categoryId": 1,
+                "description": "Mishwari Postman lifecycle test 1",
+                "address": "Aleppo, Syria",
+                "scheduledAt": "2026-12-10T10:00:00.000Z",
+                "hours": 1,
+                "sendProgressUpdates": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "List My Tasks (Client)",
+        "operationId": "getTasks",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}": {
+      "get": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Get Task Details",
+        "operationId": "getTasksById",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/accept": {
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Accept Task (Assistant)",
+        "operationId": "patchTasksByIdAccept",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/reject": {
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Reject Task (Assistant) - alternate task",
+        "operationId": "patchTasksByIdReject",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "reason": "Assistant cannot take this booking"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/cancel": {
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Cancel Task (Client/Assistant) - alternate task",
+        "operationId": "patchTasksByIdCancel",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT"
+        ],
+        "description": "Access: **CLIENT / ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "reason": "Client cancellation test"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/on-the-way": {
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Assistant On The Way",
+        "operationId": "patchTasksByIdOnTheWay",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/start": {
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Start Task",
+        "operationId": "patchTasksByIdStart",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/complete": {
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Complete Task (Assistant)",
+        "operationId": "patchTasksByIdComplete",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "report": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "report": "Postman test task completed successfully."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/approve-completion": {
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Approve Completion (Client)",
+        "operationId": "patchTasksByIdApproveCompletion",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT"
+        ],
+        "description": "Access: **CLIENT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/steps": {
+      "get": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Get Task Steps",
+        "operationId": "getTasksByIdSteps",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Add Task Step",
+        "operationId": "postTasksByIdSteps",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "order": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "title": "First checklist item",
+                "order": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/steps/{stepId}": {
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Update Task Step",
+        "operationId": "patchTasksByIdStepsByStepid",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "stepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isDone": {
+                    "type": "boolean"
+                  },
+                  "order": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "isDone": true,
+                "order": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/expenses": {
+      "get": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Get Task Expenses",
+        "operationId": "getTasksByIdExpenses",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Create Task Expense",
+        "operationId": "postTasksByIdExpenses",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "integer"
+                  },
+                  "receiptUrl": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "description": "Parking fee (test)",
+                "amount": 1000,
+                "receiptUrl": "https://example.com/receipt.png"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/expenses/{expenseId}/approve": {
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Approve Task Expense (Client)",
+        "operationId": "patchTasksByIdExpensesByExpenseidApprove",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT"
+        ],
+        "description": "Access: **CLIENT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "expenseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/expenses/{expenseId}/reject": {
+      "patch": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Reject Task Expense (alternate pending expense)",
+        "operationId": "patchTasksByIdExpensesByExpenseidReject",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT"
+        ],
+        "description": "Access: **CLIENT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "expenseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tasks/{id}/proofs": {
+      "post": {
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Upload Task Proof Images",
+        "operationId": "postTasksByIdProofs",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/tasks/tasks.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "files": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get current authenticated user profile",
+        "operationId": "getUsersMe",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/user/user.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Update current user profile",
+        "operationId": "patchUsersMe",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/user/user.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "fullName": "Postman Client Updated"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/users/me/avatar": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Upload Client Avatar",
+        "operationId": "postUsersMeAvatar",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/user/user.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "avatar": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/users/me/password": {
+      "patch": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Change current user password",
+        "operationId": "patchUsersMePassword",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/user/user.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "oldPassword": {
+                    "type": "string"
+                  },
+                  "newPassword": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "oldPassword": "StrongPass123!",
+                "newPassword": "StrongPass123!"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "List users with pagination and filters (Admin only)",
+        "operationId": "getUsers",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/user/user.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get user by ID (Admin only)",
+        "operationId": "getUsersById",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/user/user.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/verification": {
+      "post": {
+        "tags": [
+          "Verification"
+        ],
+        "summary": "Submit identity verification request",
+        "operationId": "postVerification",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nRate limit: 5 requests / 60s per IP (global default 100/60s).\n\nSource: `src/verification/verification.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "front": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "back": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "selfie": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Verification"
+        ],
+        "summary": "List verification requests with pagination and status filter (Admin only)",
+        "operationId": "getVerification",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/verification/verification.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/verification/me": {
+      "get": {
+        "tags": [
+          "Verification"
+        ],
+        "summary": "Get current assistant verification status and latest request",
+        "operationId": "getVerificationMe",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/verification/verification.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/verification/{id}/file": {
+      "get": {
+        "tags": [
+          "Verification"
+        ],
+        "summary": "Download a verification image (front, back, or selfie)",
+        "operationId": "getVerificationByIdFile",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: **ASSISTANT / ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/verification/verification.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/verification/{id}/approve": {
+      "patch": {
+        "tags": [
+          "Verification"
+        ],
+        "summary": "Approve an identity verification request (Admin only)",
+        "operationId": "patchVerificationByIdApprove",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/verification/verification.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/verification/{id}/reject": {
+      "patch": {
+        "tags": [
+          "Verification"
+        ],
+        "summary": "Reject an identity verification request with a reason (Admin only)",
+        "operationId": "patchVerificationByIdReject",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/verification/verification.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "reason": "ID images are not clear; please resubmit."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/wallet": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Get My Wallet (Assistant)",
+        "operationId": "getWallet",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/wallet/wallet.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/wallet/transactions": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "List Wallet Transactions (Assistant)",
+        "operationId": "getWalletTransactions",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT",
+          "ASSISTANT",
+          "ADMIN"
+        ],
+        "description": "Access: any authenticated user (CLIENT / ASSISTANT / ADMIN).\n\nSource: `src/wallet/wallet.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/wallet/settlements": {
+      "post": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Request Settlement (Assistant)",
+        "operationId": "postWalletSettlements",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/wallet/wallet.controller.ts`",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "amount": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "List My Settlements (Assistant)",
+        "operationId": "getWalletSettlements",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Access: **ASSISTANT** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/wallet/wallet.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/wallet/settlements/admin": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "List Settlements (Admin)",
+        "operationId": "getWalletSettlementsAdmin",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/wallet/wallet.controller.ts`",
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/wallet/settlements/{id}/pay": {
+      "patch": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "Mark Settlement Paid (Admin)",
+        "operationId": "patchWalletSettlementsByIdPay",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "description": "Access: **ADMIN** only (JwtAuthGuard + RolesGuard).\n\nSource: `src/wallet/wallet.controller.ts`",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success — wrapped as `{ success: true, data }` (raw for file downloads)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Access token (default TTL 900s). Obtain via POST /auth/login; renew with POST /auth/refresh."
+      }
+    },
+    "schemas": {
+      "SuccessEnvelope": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "nullable": true
+          }
+        }
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "statusCode": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Error envelope from AllExceptionsFilter",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      }
+    }
+  }
+}

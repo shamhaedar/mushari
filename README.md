@@ -1,137 +1,175 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+🚀 Mishwari (مشواري) - Core Backend API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+📖 Project Overview
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Mishwari is a comprehensive freelance and personal assistant platform designed to seamlessly connect clients with verified local assistants for daily tasks, errands, and specialized services.
 
-## Description
+This repository contains the Core Backend API, built with a focus on scalability, data integrity, and high performance. It handles the entire business logic, including complex task lifecycles, ledger-based financial transactions, real-time messaging, and strict role-based access control (RBAC).
 
-Mushari's REST API is built with NestJS and Prisma ORM 7, backed by PostgreSQL.
+🏛️ System Architecture
 
-## Project setup
+The system follows a modular, domain-driven design pattern utilizing NestJS.
 
-Requirements: Node.js, npm, and a running PostgreSQL database.
+System Architecture Diagram: docs/diagrams/system-architecture.png
 
-1. Copy `.env.example` to `.env` and set `DATABASE_URL`, `JWT_SECRET`, and the admin seed credentials.
-2. Install dependencies and generate Prisma Client:
+Roles & Permissions Flow: docs/diagrams/roles-permissions.png
 
-```bash
+Detailed Architectural Decisions: docs/PROJECT_OVERVIEW.md
+
+✨ Key Features & Technical Highlights
+
+1. Robust Financial Ledger (Wallets & Transactions)
+
+Implemented a double-entry ledger system for Users and Assistants.
+
+Utilizes Prisma $transaction to ensure ACID compliance for all financial movements (Earnings, Commissions, Payouts, Adjustments), guaranteeing zero data anomalies during race conditions.
+
+2. Complex Task Lifecycle Management
+
+State-machine-like tracking of tasks from PENDING to COMPLETED or CANCELLED.
+
+Full audit trails using the TaskStatusLog entity to track who changed a status and when.
+
+3. Role-Based Access Control (RBAC) & Security
+
+Custom JWT Authentication strategies.
+
+Granular endpoint protection using custom @Roles() and @CurrentUser() decorators.
+
+Strict validation pipelines using class-validator and class-transformer.
+
+4. Real-Time Capabilities
+
+Database schema optimized for real-time chat (ChatRoom, Message) and system notifications, ready for WebSocket/Socket.io integration.
+
+🚀 Performance Optimizations
+
+We implemented several strategies to ensure the API remains blazing fast under load:
+
+Strategic Database Indexing: Applied composite B-Tree indexes on frequently filtered columns (e.g., @@index([assistantId, status, scheduledAt]) on Tasks).
+
+Cascade Operations: Enforced onDelete: Cascade at the database level to prevent orphaned records and reduce manual cleanup queries.
+
+Detailed Performance Report: docs/PERFORMANCE.md
+
+🛠️ Tech Stack
+
+Framework: Node.js / NestJS (TypeScript)
+
+Database: PostgreSQL
+
+ORM: Prisma Client
+
+API Documentation: Swagger (OpenAPI 3.0.3)
+
+Containerization & CI/CD: Docker, Docker Compose, GitHub Actions
+
+📂 Project Structure
+
+mishwari-backend/
+├── .github/workflows/   # CI/CD Pipelines (Build, Test, Deploy)
+├── docs/                # Architectural diagrams, OpenAPI specs, and MD docs
+├── prisma/              # Schema definition, Migrations, and Seeders
+├── src/
+│   ├── admin/           # Admin analytics and operations
+│   ├── auth/            # JWT strategies and guards
+│   ├── tasks/           # Core task state machine and logs
+│   ├── wallet/          # Ledger, transactions, and settlements
+│   ├── chat/            # Real-time messaging entities
+│   └── common/          # Global filters, interceptors, and decorators
+├── Dockerfile           # Production container configuration
+└── docker-compose.yml   # Local infrastructure setup (DB, App)
+
+
+⚙️ Local Development & Setup
+
+Prerequisites
+
+Node.js (v18 or higher)
+
+Docker & Docker Compose
+
+PostgreSQL (if running locally without Docker)
+
+Installation Steps
+
+Clone the repository:
+
+git clone <repo-url>
+cd mishwari-backend
+
+
+Install dependencies:
+
 npm ci
+
+
+Environment Setup:
+Copy the example environment file and update the credentials.
+
+cp .env.example .env
+
+
+Make sure to set DATABASE_URL, JWT_SECRET, and the admin seed credentials.
+
+Spin up the Database (Optional - if using Docker):
+
+docker-compose up -d db
+
+
+Generate Prisma Client:
+
 npm exec -- prisma generate
-```
 
-3. For an empty database, create the schema and seed the admin account:
 
-```bash
+Run Migrations & Seed the Database:
+For an empty database, create the schema and seed the admin account:
+
 npm exec -- prisma migrate deploy
 npm exec -- prisma db seed
-```
 
-For an existing database using the previous schema, back it up first. Only if it matches the `0_init` baseline, mark that baseline as applied and run the alignment migration:
 
-```bash
-npm exec -- prisma migrate resolve --applied 0_init
-npm exec -- prisma migrate deploy
-npm exec -- prisma generate
-```
+(Note: If migrating an existing database, ensure you follow the baseline alignment instructions detailed in the original documentation).
 
-The alignment migration preserves legacy names and transactions, sets the historical task service fee to zero, and maps assistant experience years to levels (0–1, 2–5, and 6+ years). Review these transformations before applying them to valuable data.
+Start the Application:
 
-## Compile and run the project
-
-```bash
+# Development watch mode
 npm run build
 npm run start:dev
-```
 
-The API and Swagger UI are available at `http://localhost:3000` and `http://localhost:3000/docs`.
 
-## Run tests
+📚 API Documentation (Swagger)
 
-```bash
+The API is fully documented using OpenAPI 3.0.3 specifications.
+Once the server is running, the interactive Swagger UI can be accessed at:
+👉 http://localhost:3000/docs
+
+🧪 Running Tests
+
 # unit tests
-$ npm run test
+npm run test
 
 # e2e tests
-$ npm run test:e2e
+npm run test:e2e
 
 # test coverage
-$ npm run test:cov
-```
+npm run test:cov
 
-## Deployment
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+🔄 CI/CD Pipeline
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+We use GitHub Actions for continuous integration and continuous deployment. The pipeline includes:
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+Automated linting and TypeScript compilation checks.
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Building Docker images.
 
-## Observability
+Automated staging deployment.
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+Pipeline Documentation: docs/CI_CD.md
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+🤖 AI Tools in Development
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+Artificial Intelligence tools were utilized to accelerate development, generate boilerplate code, optimize complex SQL queries, and assist in documentation drafting.
 
-This project is already instrumented. Create a free account at [observe.nestjs.com](https://observe.nestjs.com), add an application, and paste the generated app key and secret into the `ObserveModule.forRoot()` call in `src/app.module.ts`.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+AI Usage Report: docs/AI_TOOLS.md
