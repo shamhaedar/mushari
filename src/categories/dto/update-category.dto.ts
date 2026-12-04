@@ -11,7 +11,6 @@ import {
 } from 'class-validator';
 
 export class UpdateCategoryDto {
-    @IsOptional()
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString()
     @IsNotEmpty()
@@ -25,7 +24,6 @@ export class UpdateCategoryDto {
     @Max(100000)
     hourlyRate?: number;
 
-    @IsOptional()
     @IsBoolean()
     isActive?: boolean;
 }

@@ -39,6 +39,7 @@ enum PaymentStatus {
   PENDING
   VERIFIED
   REJECTED
+  REFUNDED
 }
 
 enum ExpenseStatus {
@@ -53,6 +54,7 @@ enum TransactionType {
   COMMISSION
   PAYOUT
   REFUND
+  
   ADJUSTMENT
 }
 
@@ -102,6 +104,7 @@ model User {
   firstName         String
   lastName          String
   phone             String     @unique
+  avatarUrl         String?
   passwordHash      String
   preferredLanguage String     @default("en")
   createdAt         DateTime   @default(now())
@@ -121,6 +124,8 @@ model User {
   paymentsReviewed       Payment[]               @relation("PaymentReviewer")
   statusChanges          TaskStatusLog[]
   supportTickets         SupportTicket[]
+  paymentsRefunded       Payment[]                @relation("PaymentRefundReviewer")
+  auditLogs              AuditLog[]                @relation("AuditActor")
 }
 
 model Session {
@@ -351,13 +356,40 @@ model Payment {
   rejectReason      String?
   reviewedById      Int?
   reviewedAt        DateTime?
+  refundReason      String?
+  refundReference   String?
+  refundedById      Int?
+  refundedAt        DateTime?
   createdAt         DateTime      @default(now())
 
   task       Task  @relation(fields: [taskId], references: [id])
   reviewedBy User? @relation("PaymentReviewer", fields: [reviewedById], references: [id])
+  refundedBy User? @relation("PaymentRefundReviewer", fields: [refundedById], references: [id])
 
   @@index([taskId, status])
   @@index([status, createdAt])
+}
+
+model FinanceSetting {
+  id                 Int      @id @default(1)
+  commissionRateBps  Int      @default(2000)
+  updatedAt          DateTime @updatedAt
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?
+  action     String
+  entityType String
+  entityId   Int?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId, createdAt])
 }
 
 model TaskStatusLog {

@@ -15,7 +15,7 @@ import { CreateUserDto } from './dto/create-user.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { Role, UserStatus } from '../generated/prisma/enums.js';
 import { RefreshDto } from './dto/refresh.dto.js';
-import { JwtPayload } from '../common/types/auth-user.type.js';
+import { AuthUser, JwtPayload } from '../common/types/auth-user.type.js';
 import { formatUserName } from '../common/utils/user-name.js';
 
 
@@ -185,7 +185,7 @@ export class AuthService {
         return this.signTokens(session.id, session.userId, session.user.role, newSecret);
     }
 
-    async blockUser(id: number) {
+    async blockUser(adminId: number, id: number) {
         const user = await this.prisma.user.findUnique({ where: { id } });
 
         if (!user) {
@@ -205,22 +205,40 @@ export class AuthService {
                 where: { userId: id, revokedAt: null },
                 data: { revokedAt: new Date() },
             }),
+            this.prisma.auditLog.create({
+                data: {
+                    actorId: adminId,
+                    action: 'USER_BLOCKED',
+                    entityType: 'User',
+                    entityId: id,
+                },
+            }),
         ]);
 
         return { message: 'user blocked' };
     }
 
-    async unban(id: number) {
+    async unban(adminId: number, id: number) {
         const user = await this.prisma.user.findUnique({ where: { id } });
 
         if (!user) {
             throw new NotFoundException('user not found');
         }
 
-        await this.prisma.user.update({
-            where: { id },
-            data: { userStatus: UserStatus.ACTIVE },
-        });
+        await this.prisma.$transaction([
+            this.prisma.user.update({
+                where: { id },
+                data: { userStatus: UserStatus.ACTIVE },
+            }),
+            this.prisma.auditLog.create({
+                data: {
+                    actorId: adminId,
+                    action: 'USER_UNBLOCKED',
+                    entityType: 'User',
+                    entityId: id,
+                },
+            }),
+        ]);
 
         return { message: 'user unblocked' };
     }
@@ -256,5 +274,23 @@ export class AuthService {
         });
 
         return sessions.map((s) => ({ ...s, isCurrent: s.id === currentSessionId }));
+    }
+
+    async revokeSession(user: AuthUser, sessionId: number) {
+        const session = await this.prisma.session.findUnique({
+            where: { id: sessionId },
+            select: { userId: true },
+        });
+        if (!session || session.userId !== user.id) {
+            throw new NotFoundException('session not found');
+        }
+
+        const result = await this.prisma.session.deleteMany({
+            where: { id: sessionId, userId: user.id },
+        });
+        if (result.count === 0) {
+            throw new NotFoundException('session not found');
+        }
+        return { message: 'session deleted' };
     }
 }

@@ -24,6 +24,7 @@ export class CreateTaskDto {
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString()
+    @IsOptional()
     @IsNotEmpty()
     @MaxLength(255)
     address: string;

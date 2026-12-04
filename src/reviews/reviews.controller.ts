@@ -1,12 +1,4 @@
-import {
-    Body,
-    Controller,
-    Get,
-    Param,
-    ParseIntPipe,
-    Post,
-    Query,
-} from '@nestjs/common';
+import {Body,Controller,Get,Param,ParseIntPipe,Post,Query,} from '@nestjs/common';
 import { ReviewsService } from './reviews.service.js';
 import { Auth } from '../common/decorators/auth.decorator.js';
 import { Role } from '../generated/prisma/enums.js';

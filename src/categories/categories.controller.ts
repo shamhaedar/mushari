@@ -1,13 +1,4 @@
-import {
-    Body,
-    Controller,
-    Delete,
-    Get,
-    Param,
-    ParseIntPipe,
-    Patch,
-    Post,
-} from '@nestjs/common';
+import {Body,Controller,Delete,Get,Param,ParseIntPipe,Patch,Post,} from '@nestjs/common';
 import { CategoriesService } from './categories.service.js';
 import { Role } from '../generated/prisma/browser.js';
 import { Auth } from '../common/decorators/auth.decorator.js';

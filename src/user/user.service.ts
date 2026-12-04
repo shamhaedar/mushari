@@ -5,6 +5,7 @@ import {
     NotFoundException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
+import { join } from 'node:path';
 import { Prisma, Role } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
@@ -12,13 +13,16 @@ import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { CreateUserDto } from '../auth/dto/create-user.dto.js';
 import { QueryUsersDto } from './dto/query-users.dto.js';
 import { formatUserName, splitUserName } from '../common/utils/user-name.js';
+import { removeStoredImage, storeImage } from '../common/utils/store-image.js';
 
+const AVATARS_DIR = join(process.cwd(), 'uploads', 'avatars');
 
 const USER_SELECT = {
     id: true,
     firstName: true,
     lastName: true,
     phone: true,
+    avatarUrl: true,
     preferredLanguage: true,
     role: true,
     userStatus: true,
@@ -148,6 +152,27 @@ export class UserService {
         });
         const { firstName, lastName, ...userData } = user;
         return { ...userData, fullName: formatUserName(firstName, lastName) };
+    }
+
+    async uploadAvatar(userId: number, file: { buffer: Buffer } | undefined) {
+        const fileName = await storeImage(file, AVATARS_DIR);
+        try {
+            return await this.prisma.user.update({
+                where: { id: userId },
+                data: { avatarUrl: `/uploads/avatars/${fileName}` },
+                select: { id: true, avatarUrl: true },
+            });
+        } catch (error) {
+            try {
+                await removeStoredImage(AVATARS_DIR, fileName);
+            } catch (cleanupError) {
+                throw new AggregateError(
+                    [error, cleanupError],
+                    'Avatar update failed and the uploaded image could not be removed',
+                );
+            }
+            throw error;
+        }
     }
 
     async changePassword(userId: number, sessionId: number, d: ChangePasswordDto) {

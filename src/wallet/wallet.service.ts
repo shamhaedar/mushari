@@ -190,7 +190,7 @@ export class WalletService {
         });
     }
 
-    // Used by Payments during verified payment settlement.
+   
     async credit(
         tx: Prisma.TransactionClient,
         userId: number,

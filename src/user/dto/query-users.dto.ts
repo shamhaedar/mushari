@@ -26,7 +26,6 @@ export class QueryUsersDto {
     role?: Role;
 
     @ApiPropertyOptional({ enum: UserStatus, example: UserStatus.ACTIVE })
-    @IsOptional()
     @IsEnum(UserStatus)
     status?: UserStatus;
 

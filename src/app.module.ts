@@ -18,6 +18,7 @@ import { SupportModule } from './support/support.module.js';
 import { AdminModule } from './admin/admin.module.js';
 
 
+
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
@@ -37,6 +38,7 @@ import { AdminModule } from './admin/admin.module.js';
          SupportModule,
          AdminModule,
     ],
+    controllers: [],
     providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

@@ -1,16 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import {
-    IsBoolean,
-    IsIn,
-    IsInt,
-    IsNumber,
-    IsOptional,
-    IsString,
-    Max,
-    MaxLength,
-    Min,
-} from 'class-validator';
+import {IsBoolean,IsIn,IsInt,IsNumber,IsOptional,IsString,Max, MaxLength,Min,} from 'class-validator';
 
 export class QueryAssistantsDto {
     @ApiPropertyOptional({ example: 1, minimum: 1, default: 1 })

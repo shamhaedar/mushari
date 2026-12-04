@@ -1,19 +1,8 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import {BadRequestException,ConflictException,Injectable,NotFoundException,} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
-import {
-  NotificationType,
-  PaymentStatus,
-  Prisma,
-  TaskStatus,
-  TransactionType,
-} from '../generated/prisma/browser.js';
+import {NotificationType,PaymentStatus,Prisma,TaskStatus,TransactionType,} from '../generated/prisma/browser.js';
 import { formatUserName } from '../common/utils/user-name.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -59,6 +48,9 @@ const PAYMENT_SELECT = {
   status: true,
   rejectReason: true,
   reviewedAt: true,
+  refundReason: true,
+  refundReference: true,
+  refundedAt: true,
   createdAt: true,
 } satisfies Prisma.PaymentSelect;
 
@@ -294,6 +286,15 @@ export class PaymentsService {
           changedById: adminId,
         },
       });
+      await tx.auditLog.create({
+        data: {
+          actorId: adminId,
+          action: 'PAYMENT_APPROVED',
+          entityType: 'Payment',
+          entityId: id,
+          metadata: { taskId: payment.task.id, amount: payment.amount },
+        },
+      });
 
       await this.walletService.credit(
         tx,
@@ -368,6 +369,15 @@ export class PaymentsService {
         throw new ConflictException('payment is no longer pending');
       }
 
+      await tx.auditLog.create({
+        data: {
+          actorId: adminId,
+          action: 'PAYMENT_REJECTED',
+          entityType: 'Payment',
+          entityId: id,
+          metadata: { taskId: payment.taskId, reason: dto.reason },
+        },
+      });
       await this.notificationsService.create(tx, {
         userId: payment.task.clientId,
         type: NotificationType.PAYMENT,
@@ -379,4 +389,5 @@ export class PaymentsService {
       return { message: 'payment rejected' };
     });
   }
+
 }

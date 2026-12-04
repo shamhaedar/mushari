@@ -13,15 +13,14 @@ export class QueryVerificationsDto {
     page: number = 1;
 
     @ApiPropertyOptional({ example: 10, minimum: 1, maximum: 50, default: 10 })
-    @IsOptional()
     @Type(() => Number)
+    @IsOptional()
     @IsInt()
     @Min(1)
     @Max(50)
     limit: number = 10;
 
     @ApiPropertyOptional({ enum: VerificationStatus, example: VerificationStatus.PENDING })
-    @IsOptional()
     @IsEnum(VerificationStatus)
     status?: VerificationStatus;
 }

@@ -10,7 +10,6 @@ import {
 
 export class UpdateUserDto {
     @ApiPropertyOptional({ example: 'Ahmad Al-Mansoor', maxLength: 100 })
-    @IsOptional()
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString()
     @IsNotEmpty()
@@ -18,7 +17,6 @@ export class UpdateUserDto {
     fullName?: string;
 
     @ApiPropertyOptional({ example: 'Ahmad', maxLength: 100 })
-    @IsOptional()
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString()
     @IsNotEmpty()
@@ -26,7 +24,6 @@ export class UpdateUserDto {
     firstName?: string;
 
     @ApiPropertyOptional({ example: 'Al-Mansoor', maxLength: 100 })
-    @IsOptional()
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString()
     @IsNotEmpty()
@@ -34,7 +31,6 @@ export class UpdateUserDto {
     lastName?: string;
 
     @ApiPropertyOptional({ example: '+963991234567' })
-    @IsOptional()
     @Transform(({ value }) => (typeof value === 'string' ? value.replace(/\s+/g, '') : value))
     @Matches(/^\+?[0-9]{8,15}$/, { message: 'phone must be a valid phone number' })
     phone?: string;

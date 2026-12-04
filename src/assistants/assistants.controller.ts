@@ -2,13 +2,20 @@ import {
     Body,
     Controller,
     Get,
+    MaxFileSizeValidator,
     Param,
+    ParseFilePipe,
     ParseIntPipe,
     Patch,
+    Post,
     Put,
     Query,
+    UploadedFile,
+    UseInterceptors,
+    FileTypeValidator,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AssistantsService } from './assistants.service.js';
 import { QueryAssistantsDto } from './dto/query-assistants.dto.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
@@ -44,6 +51,42 @@ export class AssistantsController {
     })
     updateMe(@CurrentUser('id') userId: number, @Body() d: UpdateAssistantDto) {
         return this.assistantsService.updateMe(userId, d);
+    }
+
+    @Post('me/avatar')
+    @Auth(Role.ASSISTANT)
+    @ApiConsumes('multipart/form-data')
+    @ApiBody({
+        description:
+            'Optional avatar image (PNG, JPG, or JPEG), up to 5 MB. PDF files are not accepted.',
+        schema: {
+            type: 'object',
+            properties: {
+                avatar: {
+                    type: 'string',
+                    format: 'binary',
+                    description: 'Accepted image types: PNG, JPG, JPEG. PDF and other file types are rejected. Maximum size: 5 MB.',
+                },
+            },
+        },
+    })
+    @UseInterceptors(FileInterceptor('avatar', { limits: { fileSize: 5 * 1024 * 1024 } }))
+    uploadAvatar(
+        @CurrentUser('id') userId: number,
+        @UploadedFile(
+            new ParseFilePipe({
+                validators: [
+                    new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }),
+                    new FileTypeValidator({
+                        fileType: /^image\/(?:png|jpe?g)$/i,
+                    }),
+                ],
+                fileIsRequired: false,
+            }),
+        )
+        file?: Express.Multer.File,
+    ) {
+        return this.assistantsService.uploadAvatar(userId, file);
     }
 
     @Patch('me/availability')
@@ -100,7 +143,10 @@ export class AssistantsController {
     @ApiOperation({
         summary: 'Mark an assistant profile as verified (Admin only)',
     })
-    verify(@Param('id', ParseIntPipe) id: number) {
-        return this.assistantsService.verify(id);
+    verify(
+        @CurrentUser('id') adminId: number,
+        @Param('id', ParseIntPipe) id: number,
+    ) {
+        return this.assistantsService.verify(adminId, id);
     }
 }

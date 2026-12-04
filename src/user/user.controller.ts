@@ -5,9 +5,13 @@ import {
     Param,
     ParseIntPipe,
     Patch,
+    Post,
     Query,
+    UploadedFile,
+    UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service.js';
 import { Auth } from '../common/decorators/auth.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
@@ -42,6 +46,24 @@ export class UserController {
     })
     updateMe(@CurrentUser('id') userId: number, @Body() d: UpdateUserDto) {
         return this.userService.updateMe(userId, d);
+    }
+
+    @Post('me/avatar')
+    @Auth()
+    @ApiConsumes('multipart/form-data')
+    @ApiBody({
+        schema: {
+            type: 'object',
+            properties: { avatar: { type: 'string', format: 'binary' } },
+            required: ['avatar'],
+        },
+    })
+    @UseInterceptors(FileInterceptor('avatar', { limits: { fileSize: 5 * 1024 * 1024 } }))
+    uploadAvatar(
+        @CurrentUser('id') userId: number,
+        @UploadedFile() file: { buffer: Buffer } | undefined,
+    ) {
+        return this.userService.uploadAvatar(userId, file);
     }
 
     @Patch('me/password')

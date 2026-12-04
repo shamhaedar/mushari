@@ -1,24 +1,7 @@
-import {
-  Controller,
-  Get,
-  Param,
-  ParseIntPipe,
-  Patch,
-  Post,
-  Query,
-  Res,
-  UploadedFile,
-  UseInterceptors,
-  Body,
-} from '@nestjs/common';
+import {Controller,Get,Param,ParseIntPipe,Patch,Post,
+  Query,Res,UploadedFile,UseInterceptors,Body,} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import {
-  ApiBearerAuth,
-  ApiBody,
-  ApiConsumes,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import {ApiBearerAuth,ApiBody,ApiConsumes,ApiOperation,ApiTags,} from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Auth } from '../common/decorators/auth.decorator.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
@@ -102,4 +85,5 @@ export class PaymentsController {
   ) {
     return this.paymentsService.reject(adminId, id, dto);
   }
+
 }

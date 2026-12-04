@@ -8,7 +8,10 @@ import { AvailabilityDto } from './dto/availability.dto.js';
 import { SetAssistantServicesDto } from './dto/set-assistant-services.dto.js';
 import { SetAvailabilitySlotsDto } from './dto/set-availability-slots.dto.js';
 import { formatUserName } from '../common/utils/user-name.js';
+import { join } from 'node:path';
+import { removeStoredImage, storeImage } from '../common/utils/store-image.js';
 
+const AVATARS_DIR = join(process.cwd(), 'uploads', 'avatars');
 const PROFILE_SELECT = {
     userId: true,
     bio: true,
@@ -147,6 +150,33 @@ export class AssistantsService {
         return toView(profile);
     }
 
+    async uploadAvatar(userId: number, file: { buffer: Buffer } | undefined) {
+        const fileName = await storeImage(file, AVATARS_DIR);
+        try {
+            const profile = await this.prisma.assistantProfile.update({
+                where: { userId },
+                data: { imageUrl: `/uploads/avatars/${fileName}` },
+                select: PROFILE_SELECT,
+            });
+            return toView(profile);
+        } catch (error) {
+            const failure =
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === 'P2025'
+                    ? new NotFoundException('assistant profile not found')
+                    : error;
+            try {
+                await removeStoredImage(AVATARS_DIR, fileName);
+            } catch (cleanupError) {
+                throw new AggregateError(
+                    [failure, cleanupError],
+                    'Avatar update failed and the uploaded image could not be removed',
+                );
+            }
+            throw failure;
+        }
+    }
+
     async setAvailability(userId: number, d: AvailabilityDto) {
         const profile = await this.prisma.assistantProfile.update({
             where: { userId },
@@ -279,7 +309,7 @@ export class AssistantsService {
         });
     }
 
-    async verify(id: number) {
+    async verify(adminId: number, id: number) {
         const profile = await this.prisma.assistantProfile.findUnique({
             where: { userId: id },
         });
@@ -288,10 +318,21 @@ export class AssistantsService {
             throw new NotFoundException('assistant not found');
         }
 
-        await this.prisma.assistantProfile.update({
-            where: { userId: id },
-            data: { isVerified: true },
-        });
+        await this.prisma.$transaction([
+            this.prisma.assistantProfile.update({
+                where: { userId: id },
+                data: { isVerified: true },
+            }),
+            this.prisma.auditLog.create({
+                data: {
+                    actorId: adminId,
+                    action: 'ASSISTANT_VERIFIED',
+                    entityType: 'AssistantProfile',
+                    entityId: profile.id,
+                    metadata: { assistantUserId: id },
+                },
+            }),
+        ]);
 
         return { message: 'assistant verified' };
     }

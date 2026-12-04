@@ -21,6 +21,9 @@ async function bootstrap() {
     app.useStaticAssets(join(process.cwd(), 'uploads', 'proofs'), {
         prefix: '/uploads/proofs',
     });
+    app.useStaticAssets(join(process.cwd(), 'uploads', 'avatars'), {
+        prefix: '/uploads/avatars',
+    });
     app.enableCors();
 
     app.useGlobalPipes(

@@ -29,8 +29,6 @@ import { formatUserName } from '../common/utils/user-name.js';
 
 
 
-const COMMISSION_BPS = 1000; 
-
 const BUSY_STATUSES: TaskStatus[] = [
     TaskStatus.PENDING,
     TaskStatus.ACCEPTED,
@@ -135,7 +133,12 @@ export class TasksService {
         //4 all amounts are integer cents
         const hourlyRate = category.hourlyRate;
         const totalPrice = d.hours * hourlyRate;
-        const commissionAmount = Math.round((totalPrice * COMMISSION_BPS) / 10000);
+        const financeSettings = await this.prisma.financeSetting.findUnique({
+            where: { id: 1 },
+            select: { commissionRateBps: true },
+        });
+        const commissionRateBps = financeSettings?.commissionRateBps ?? 2000;
+        const commissionAmount = Math.round((totalPrice * commissionRateBps) / 10000);
         const endsAt = new Date(d.scheduledAt.getTime() + d.hours * 60 * 60 * 1000);
 
         //5

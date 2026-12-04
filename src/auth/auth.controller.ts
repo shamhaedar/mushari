@@ -1,6 +1,7 @@
 import {
     Body,
     Controller,
+    Delete,
     Get,
     Headers,
     HttpCode,
@@ -83,19 +84,36 @@ export class AuthController {
         return this.authService.activeSessions(user.id, user.sessionId);
     }
 
+    @Delete('sessions/:id')
+    @Auth()
+    @ApiBearerAuth()
+    @ApiOperation({ summary: 'Revoke one active session for the current user' })
+    revokeSession(
+        @CurrentUser() user: authUserType.AuthUser,
+        @Param('id', ParseIntPipe) sessionId: number,
+    ) {
+        return this.authService.revokeSession(user, sessionId);
+    }
+
     @Patch('block/:id')
     @Auth(Role.ADMIN)
     @ApiBearerAuth()
     @ApiOperation({ summary: 'Block a user and revoke active sessions (Admin only)' })
-    blockUser(@Param('id', ParseIntPipe) id: number) {
-        return this.authService.blockUser(id);
+    blockUser(
+        @CurrentUser('id') adminId: number,
+        @Param('id', ParseIntPipe) id: number,
+    ) {
+        return this.authService.blockUser(adminId, id);
     }
 
     @Patch('unban/:id')
     @Auth(Role.ADMIN)
     @ApiBearerAuth()
     @ApiOperation({ summary: 'Unblock a user (Admin only)' })
-    unban(@Param('id', ParseIntPipe) id: number) {
-        return this.authService.unban(id);
+    unban(
+        @CurrentUser('id') adminId: number,
+        @Param('id', ParseIntPipe) id: number,
+    ) {
+        return this.authService.unban(adminId, id);
     }
 }

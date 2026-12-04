@@ -1,9 +1,4 @@
-import {
-    BadRequestException,
-    ConflictException,
-    Injectable,
-    NotFoundException,
-} from '@nestjs/common';
+import {BadRequestException,ConflictException,Injectable,NotFoundException,} from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
 import { basename, extname, join } from 'path';
@@ -82,12 +77,12 @@ export class VerificationService {
     }
 
     async submit(userId: number, files: UploadedVerificationFiles) {
-        // 1. Validate all three identity images and detect extensions
+       
         const frontExt = this.validateAndDetectExt(files?.front?.buffer, 'front identity');
         const backExt = this.validateAndDetectExt(files?.back?.buffer, 'back identity');
         const selfieExt = this.validateAndDetectExt(files?.selfie?.buffer, 'selfie');
 
-        // 2. Verify assistant profile exists and is not already verified
+       
         const profile = await this.prisma.assistantProfile.findUnique({
             where: { userId },
             select: { id: true, isVerified: true },
@@ -101,7 +96,7 @@ export class VerificationService {
             throw new ConflictException('assistant is already verified');
         }
 
-        // 3. Save files to disk
+       
         await mkdir(IDENTITY_DIR, { recursive: true });
 
         const frontName = `${randomUUID()}.${frontExt}`;
@@ -119,7 +114,7 @@ export class VerificationService {
             writeFile(writtenPaths[2], files.selfie!.buffer),
         ]);
 
-        // 4. Create verification record inside advisory-locked transaction
+        
         try {
             return await this.prisma.$transaction(async (tx) => {
                 await tx.$executeRaw`SELECT pg_advisory_xact_lock(3, ${profile.id}::int)`;
@@ -291,6 +286,15 @@ export class VerificationService {
                 where: { id: verification.assistantId },
                 data: { isVerified: true },
             });
+            await tx.auditLog.create({
+                data: {
+                    actorId: adminId,
+                    action: 'IDENTITY_VERIFICATION_APPROVED',
+                    entityType: 'IdentityVerification',
+                    entityId: id,
+                    metadata: { assistantId: verification.assistant.userId },
+                },
+            });
 
             await this.notificationsService.create(tx, {
                 userId: verification.assistant.userId,
@@ -328,6 +332,18 @@ export class VerificationService {
                 throw new ConflictException('request already reviewed');
             }
 
+            await tx.auditLog.create({
+                data: {
+                    actorId: adminId,
+                    action: 'IDENTITY_VERIFICATION_REJECTED',
+                    entityType: 'IdentityVerification',
+                    entityId: id,
+                    metadata: {
+                        assistantId: verification.assistant.userId,
+                        reason: d.reason,
+                    },
+                },
+            });
             await this.notificationsService.create(tx, {
                 userId: verification.assistant.userId,
                 type: NotificationType.VERIFICATION,

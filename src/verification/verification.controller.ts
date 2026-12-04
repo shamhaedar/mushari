@@ -1,27 +1,7 @@
-import {
-    BadRequestException,
-    Body,
-    Controller,
-    Get,
-    Param,
-    ParseIntPipe,
-    Patch,
-    Post,
-    Query,
-    Res,
-    StreamableFile,
-    UploadedFiles,
-    UseInterceptors,
-} from '@nestjs/common';
+import {BadRequestException,Body,Controller,Get,Param,ParseIntPipe,Patch,
+    Post,Query,Res,StreamableFile,UploadedFiles,UseInterceptors,} from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
-import {
-    ApiBearerAuth,
-    ApiBody,
-    ApiConsumes,
-    ApiOperation,
-    ApiQuery,
-    ApiTags,
-} from '@nestjs/swagger';
+import {ApiBearerAuth,ApiBody,ApiConsumes,ApiOperation,ApiQuery,ApiTags,} from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { Role } from '../generated/prisma/browser.js';
@@ -30,11 +10,7 @@ import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { QueryVerificationsDto } from './dto/query-verifications.dto.js';
 import * as authUserType from '../common/types/auth-user.type.js';
 import { RejectVerificationDto } from './dto/reject-verification.dto.js';
-import {
-    UploadedVerificationFiles,
-    VerificationFileKind,
-    VerificationService,
-} from './verification.service.js';
+import {UploadedVerificationFiles,VerificationFileKind,VerificationService,} from './verification.service.js';
 
 const VERIFICATION_FILE_KINDS: VerificationFileKind[] = ['front', 'back', 'selfie'];
 

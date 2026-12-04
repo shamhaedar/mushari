@@ -29,7 +29,7 @@ const NOTIFICATION_SELECT = {
 export class NotificationsService {
     constructor(private readonly prisma: PrismaService) {}
 
-    //1 used by other modules inside their own $transaction
+   
     async create(tx: Prisma.TransactionClient, d: CreateNotificationInput) {
         const { preference, ...notification } = d;
         if (preference) {
@@ -76,13 +76,13 @@ export class NotificationsService {
     }
 
     async findAll(userId: number, q: QueryNotificationsDto) {
-        //1
+       
         const where: Prisma.NotificationWhereInput = {
             userId,
             ...(q.unreadOnly && { readAt: null }),
         };
 
-        //2
+       
         const [items, total, unreadCount] = await this.prisma.$transaction([
             this.prisma.notification.findMany({
                 where,
@@ -116,7 +116,7 @@ export class NotificationsService {
     }
 
     async markRead(userId: number, id: number) {
-        //1
+       
         const notification = await this.prisma.notification.findFirst({
             where: { id, userId },
         });
@@ -125,7 +125,7 @@ export class NotificationsService {
             throw new NotFoundException('notification not found');
         }
 
-        //2
+        
         if (!notification.readAt) {
             await this.prisma.notification.update({
                 where: { id },
