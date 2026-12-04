@@ -1,175 +1,270 @@
-🚀 Mishwari (مشواري) - Core Backend API
+<div align="center">
 
-📖 Project Overview
+# مشواري · Mishwari
 
-Mishwari is a comprehensive freelance and personal assistant platform designed to seamlessly connect clients with verified local assistants for daily tasks, errands, and specialized services.
+### A trusted assistant, for whatever the day brings.
 
-This repository contains the Core Backend API, built with a focus on scalability, data integrity, and high performance. It handles the entire business logic, including complex task lifecycles, ledger-based financial transactions, real-time messaging, and strict role-based access control (RBAC).
+Connect with verified local assistants for errands, shopping, pickup and delivery, and everyday tasks.
 
-🏛️ System Architecture
+<br />
 
-The system follows a modular, domain-driven design pattern utilizing NestJS.
+![NestJS](https://img.shields.io/badge/NestJS-API-EA2845?style=for-the-badge&logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
 
-System Architecture Diagram: docs/diagrams/system-architecture.png
+</div>
 
-Roles & Permissions Flow: docs/diagrams/roles-permissions.png
+---
 
-Detailed Architectural Decisions: docs/PROJECT_OVERVIEW.md
+## The platform
 
-✨ Key Features & Technical Highlights
+Mishwari is a modular backend for an hourly personal-assistant marketplace. Clients book trusted assistants; assistants manage services and availability, complete tasks, and submit proof; admins review identity checks and payments.
 
-1. Robust Financial Ledger (Wallets & Transactions)
+| For clients | For assistants | For admins |
+| --- | --- | --- |
+| Book and track tasks, chat, approve expenses, pay, and leave reviews. | Manage a profile, services, availability, task progress, and wallet settlements. | Review verifications and payments, manage operations, and inspect finance and audit data. |
 
-Implemented a double-entry ledger system for Users and Assistants.
+## At a glance
 
-Utilizes Prisma $transaction to ensure ACID compliance for all financial movements (Earnings, Commissions, Payouts, Adjustments), guaranteeing zero data anomalies during race conditions.
+- **Task lifecycle:** Booking, scheduling, progress, expenses, proof, review, and completion.
+- **Trust and safety:** Identity verification, role-based access, validation, and audit logs.
+- **Wallet and payments:** Sham Cash payment review and transaction-backed assistant earnings.
+- **Built for clarity:** Modular NestJS architecture, PostgreSQL, Prisma, and documented REST endpoints.
 
-2. Complex Task Lifecycle Management
+## Architecture
 
-State-machine-like tracking of tasks from PENDING to COMPLETED or CANCELLED.
+<div align="center">
+  <img src="system-architecture.png" alt="Mishwari system architecture diagram" width="820" />
+</div>
 
-Full audit trails using the TaskStatusLog entity to track who changed a status and when.
+<details>
+<summary><strong>Roles and permissions</strong></summary>
+<br />
+<div align="center">
+  <img src="roles-permissions.png" alt="Mishwari roles and permissions diagram" width="820" />
+</div>
+</details>
 
-3. Role-Based Access Control (RBAC) & Security
+## Database ERD
 
-Custom JWT Authentication strategies.
+The diagram below is rendered directly by GitHub from the Prisma data model in [`prisma/schema.prisma`](prisma/schema.prisma).
 
-Granular endpoint protection using custom @Roles() and @CurrentUser() decorators.
+```mermaid
+erDiagram
+    USER {
+        int id PK
+        string role
+        string phone UK
+    }
+    SESSION {
+        int id PK
+        int userId FK
+    }
+    NOTIFICATION_PREFERENCE {
+        int id PK
+        int userId FK, UK
+    }
+    WALLET {
+        int id PK
+        int userId FK, UK
+        int balance
+    }
+    TRANSACTION {
+        int id PK
+        int walletId FK
+        int taskId FK
+        int settlementId FK
+        string type
+        int amount
+    }
+    SETTLEMENT {
+        int id PK
+        int walletId FK
+        int amount
+        string status
+    }
+    ASSISTANT_PROFILE {
+        int id PK
+        int userId FK, UK
+        string city
+        float ratingAvg
+    }
+    ASSISTANT_SERVICE {
+        int id PK
+        int assistantId FK
+        int categoryId FK
+    }
+    AVAILABILITY_SLOT {
+        int id PK
+        int assistantId FK
+        int dayOfWeek
+    }
+    IDENTITY_VERIFICATION {
+        int id PK
+        int assistantId FK
+        int reviewedById FK
+        string status
+    }
+    CATEGORY {
+        int id PK
+        string name UK
+        int hourlyRate
+    }
+    TASK {
+        int id PK
+        int clientId FK
+        int assistantId FK
+        int categoryId FK
+        string status
+    }
+    TASK_STEP {
+        int id PK
+        int taskId FK
+        string title
+    }
+    TASK_EXPENSE {
+        int id PK
+        int taskId FK
+        int amount
+    }
+    TASK_PROOF {
+        int id PK
+        int taskId FK
+        string imageUrl
+    }
+    TASK_STATUS_LOG {
+        int id PK
+        int taskId FK
+        int changedById FK
+    }
+    PAYMENT {
+        int id PK
+        int taskId FK
+        int reviewedById FK
+        int refundedById FK
+        string status
+    }
+    REVIEW {
+        int id PK
+        int taskId FK, UK
+        int clientId FK
+        int assistantId FK
+        int rating
+    }
+    CHAT_ROOM {
+        int id PK
+        int taskId FK, UK
+    }
+    MESSAGE {
+        int id PK
+        int roomId FK
+        int senderId FK
+    }
+    NOTIFICATION {
+        int id PK
+        int userId FK
+        int taskId
+    }
+    SUPPORT_TICKET {
+        int id PK
+        int userId FK
+        string status
+    }
+    AUDIT_LOG {
+        int id PK
+        int actorId FK
+        string entityType
+    }
+    FINANCE_SETTING {
+        int id PK
+        int commissionRateBps
+    }
 
-Strict validation pipelines using class-validator and class-transformer.
+    USER ||--o{ SESSION : has
+    USER ||--o| NOTIFICATION_PREFERENCE : configures
+    USER ||--o| WALLET : owns
+    WALLET ||--o{ TRANSACTION : records
+    WALLET ||--o{ SETTLEMENT : requests
+    SETTLEMENT o|--o{ TRANSACTION : groups
+    USER ||--o| ASSISTANT_PROFILE : has
+    ASSISTANT_PROFILE ||--o{ ASSISTANT_SERVICE : offers
+    CATEGORY ||--o{ ASSISTANT_SERVICE : includes
+    ASSISTANT_PROFILE ||--o{ AVAILABILITY_SLOT : sets
+    ASSISTANT_PROFILE ||--o{ IDENTITY_VERIFICATION : submits
+    USER o|--o{ IDENTITY_VERIFICATION : reviews
+    USER ||--o{ TASK : books
+    USER ||--o{ TASK : performs
+    CATEGORY ||--o{ TASK : categorizes
+    TASK ||--o{ TASK_STEP : contains
+    TASK ||--o{ TASK_EXPENSE : incurs
+    TASK ||--o{ TASK_PROOF : documents
+    TASK ||--o{ TASK_STATUS_LOG : tracks
+    USER ||--o{ TASK_STATUS_LOG : changes
+    TASK ||--o{ PAYMENT : receives
+    USER o|--o{ PAYMENT : reviews
+    USER o|--o{ PAYMENT : refunds
+    TASK ||--o| REVIEW : receives
+    USER ||--o{ REVIEW : writes
+    USER ||--o{ REVIEW : is_rated
+    TASK ||--o| CHAT_ROOM : opens
+    CHAT_ROOM ||--o{ MESSAGE : contains
+    USER ||--o{ MESSAGE : sends
+    USER ||--o{ NOTIFICATION : receives
+    USER ||--o{ SUPPORT_TICKET : opens
+    USER o|--o{ AUDIT_LOG : performs
+    TASK o|--o{ TRANSACTION : relates_to
+```
 
-4. Real-Time Capabilities
+## Tech stack
 
-Database schema optimized for real-time chat (ChatRoom, Message) and system notifications, ready for WebSocket/Socket.io integration.
+| Layer | Technologies |
+| --- | --- |
+| API | Node.js, NestJS, TypeScript |
+| Data | PostgreSQL, Prisma |
+| Authentication | JWT, refresh-token sessions, role-based authorization |
+| API reference | OpenAPI specification and Swagger UI |
+| Tests | Vitest |
 
-🚀 Performance Optimizations
+## Quick start
 
-We implemented several strategies to ensure the API remains blazing fast under load:
+**Requirements:** Node.js 18+, PostgreSQL, and npm.
 
-Strategic Database Indexing: Applied composite B-Tree indexes on frequently filtered columns (e.g., @@index([assistantId, status, scheduledAt]) on Tasks).
-
-Cascade Operations: Enforced onDelete: Cascade at the database level to prevent orphaned records and reduce manual cleanup queries.
-
-Detailed Performance Report: docs/PERFORMANCE.md
-
-🛠️ Tech Stack
-
-Framework: Node.js / NestJS (TypeScript)
-
-Database: PostgreSQL
-
-ORM: Prisma Client
-
-API Documentation: Swagger (OpenAPI 3.0.3)
-
-Containerization & CI/CD: Docker, Docker Compose, GitHub Actions
-
-📂 Project Structure
-
-mishwari-backend/
-├── .github/workflows/   # CI/CD Pipelines (Build, Test, Deploy)
-├── docs/                # Architectural diagrams, OpenAPI specs, and MD docs
-├── prisma/              # Schema definition, Migrations, and Seeders
-├── src/
-│   ├── admin/           # Admin analytics and operations
-│   ├── auth/            # JWT strategies and guards
-│   ├── tasks/           # Core task state machine and logs
-│   ├── wallet/          # Ledger, transactions, and settlements
-│   ├── chat/            # Real-time messaging entities
-│   └── common/          # Global filters, interceptors, and decorators
-├── Dockerfile           # Production container configuration
-└── docker-compose.yml   # Local infrastructure setup (DB, App)
-
-
-⚙️ Local Development & Setup
-
-Prerequisites
-
-Node.js (v18 or higher)
-
-Docker & Docker Compose
-
-PostgreSQL (if running locally without Docker)
-
-Installation Steps
-
-Clone the repository:
-
-git clone <repo-url>
-cd mishwari-backend
-
-
-Install dependencies:
-
+```bash
+git clone https://github.com/shamhaedar/mushari.git
+cd mushari
 npm ci
-
-
-Environment Setup:
-Copy the example environment file and update the credentials.
-
 cp .env.example .env
+```
 
+Set `DATABASE_URL`, `JWT_SECRET`, and the `ADMIN_*` values in `.env`, then run:
 
-Make sure to set DATABASE_URL, JWT_SECRET, and the admin seed credentials.
-
-Spin up the Database (Optional - if using Docker):
-
-docker-compose up -d db
-
-
-Generate Prisma Client:
-
-npm exec -- prisma generate
-
-
-Run Migrations & Seed the Database:
-For an empty database, create the schema and seed the admin account:
-
-npm exec -- prisma migrate deploy
-npm exec -- prisma db seed
-
-
-(Note: If migrating an existing database, ensure you follow the baseline alignment instructions detailed in the original documentation).
-
-Start the Application:
-
-# Development watch mode
-npm run build
+```bash
+npm exec prisma generate
+npm exec prisma migrate deploy
+npm exec prisma db seed
 npm run start:dev
+```
 
+The API starts at `http://localhost:3000`; Swagger UI is available at [`/docs`](http://localhost:3000/docs). Run the test suite with `npm test`.
 
-📚 API Documentation (Swagger)
+## Project map
 
-The API is fully documented using OpenAPI 3.0.3 specifications.
-Once the server is running, the interactive Swagger UI can be accessed at:
-👉 http://localhost:3000/docs
+```text
+├── prisma/          Schema, migrations, and seed data
+├── src/              NestJS modules and shared utilities
+├── test/             API end-to-end tests
+├── handoff/          OpenAPI specs and Postman collection
+├── docs/             Project, performance, and CI/CD documentation
+├── system-architecture.png
+└── roles-permissions.png
+```
 
-🧪 Running Tests
+## Documentation
 
-# unit tests
-npm run test
-
-# e2e tests
-npm run test:e2e
-
-# test coverage
-npm run test:cov
-
-
-🔄 CI/CD Pipeline
-
-We use GitHub Actions for continuous integration and continuous deployment. The pipeline includes:
-
-Automated linting and TypeScript compilation checks.
-
-Building Docker images.
-
-Automated staging deployment.
-
-Pipeline Documentation: docs/CI_CD.md
-
-🤖 AI Tools in Development
-
-Artificial Intelligence tools were utilized to accelerate development, generate boilerplate code, optimize complex SQL queries, and assist in documentation drafting.
-
-AI Usage Report: docs/AI_TOOLS.md
+- [API handoff and endpoint reference](handoff/README.md)
+- [OpenAPI specification](handoff/mishwari-openapi.json)
+- [Project overview](docs/mishwari_project_overview.md)
+- [Performance report](docs/performance_report.md)
+- [CI/CD documentation](docs/ci_cd_pipeline_documentation.md)
+- [AI tools report](docs/AI_TOOLS.md)
