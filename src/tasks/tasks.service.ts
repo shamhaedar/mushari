@@ -26,36 +26,12 @@ import { join } from 'node:path/win32';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { NotificationsService } from '../notifications/notifications.service.js';
-import { formatUserName } from '../common/utils/user-name.js';
-
-
-
-const BUSY_STATUSES: TaskStatus[] = [
-    TaskStatus.PENDING,
-    TaskStatus.ACCEPTED,
-    TaskStatus.ON_THE_WAY,
-    TaskStatus.IN_PROGRESS,
-    TaskStatus.PENDING_CLIENT_REVIEW,
-    TaskStatus.AWAITING_PAYMENT,
-];
-
-const TASK_INCLUDE = {
-    category: { select: { id: true, name: true } },
-    client: { select: { id: true, firstName: true, lastName: true } },
-    assistant: { select: { id: true, firstName: true, lastName: true } },
-} satisfies Prisma.TaskInclude;
-
-const taskWithFullNames = <T extends {
-    client: { id: number; firstName: string; lastName: string };
-    assistant: { id: number; firstName: string; lastName: string };
-}>(task: T) => ({
-    ...task,
-    client: { id: task.client.id, fullName: formatUserName(task.client.firstName, task.client.lastName) },
-    assistant: {
-        id: task.assistant.id,
-        fullName: formatUserName(task.assistant.firstName, task.assistant.lastName),
-    },
-});
+import {
+    assertAssistantHasNoConflict,
+    calculateTaskPricing,
+    TASK_INCLUDE,
+    taskWithFullNames,
+} from './task-helpers.js';
 const PROOFS_DIR = join(process.cwd(), 'uploads', 'proofs');
 const MAX_PROOFS = 5;
 const STATUS_MESSAGES: Partial<Record<TaskStatus, string>> = {
@@ -132,14 +108,7 @@ export class TasksService {
         }
 
         //4 all amounts are integer cents
-        const hourlyRate = category.hourlyRate;
-        const totalPrice = d.hours * hourlyRate;
-        const financeSettings = await this.prisma.financeSetting.findUnique({
-            where: { id: 1 },
-            select: { commissionRateBps: true },
-        });
-        const commissionRateBps = financeSettings?.commissionRateBps ?? 2000;
-        const commissionAmount = Math.round((totalPrice * commissionRateBps) / 10000);
+        const pricing = await calculateTaskPricing(this.prisma, category.hourlyRate, d.hours);
         const endsAt = new Date(d.scheduledAt.getTime() + d.hours * 60 * 60 * 1000);
 
         //5
@@ -148,19 +117,7 @@ export class TasksService {
             await tx.$executeRaw`SELECT pg_advisory_xact_lock(${d.assistantId})`;
 
             //5.2
-            const conflict = await tx.task.findFirst({
-                where: {
-                    assistantId: d.assistantId,
-                    status: { in: BUSY_STATUSES },
-                    scheduledAt: { lt: endsAt },
-                    endsAt: { gt: d.scheduledAt },
-                },
-                select: { id: true },
-            });
-
-            if (conflict) {
-                throw new ConflictException('assistant is busy at this time');
-            }
+            await assertAssistantHasNoConflict(tx, d.assistantId, d.scheduledAt, endsAt);
 
             //5.3
             const task = await tx.task.create({
@@ -178,10 +135,7 @@ export class TasksService {
                     scheduledAt: d.scheduledAt,
                     hours: d.hours,
                     endsAt,
-                    hourlyRate,
-                    serviceFee: 0,
-                    totalPrice,
-                    commissionAmount,
+                    ...pricing,
                     statusLogs: {
                         create: { toStatus: TaskStatus.PENDING, changedById: clientId },
                     },

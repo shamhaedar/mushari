@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a3d8f6c2-1b7e-4a9d-8c5f-6e2b0d4a7c91",
     "name": "Mishwari - Frontend API",
-    "description": "Frontend integration collection for the Mishwari authentication API.\n\nQuick start:\n1. Import Mishwari-Local.postman_environment.json and select it.\n2. Set baseUrl (and adminPhone/adminPassword if you want the Admin folder).\n3. Run folders 1 -> 5 in order.\n\nRead API.md for the full contract, error catalog and integration guide.",
+    "description": "Frontend integration collection for the Mishwari API.\n\nQuick start:\n1. Import Mishwari-Local.postman_environment.json and select it.\n2. Set baseUrl (and adminPhone/adminPassword if you want the Admin folder).\n3. Run folders 1 -> 5 for auth/session examples. Folder 6 is a manual urgent-request flow and requires an active category plus a verified assistant with an assigned service and fresh location.\n\nRead API.md for the full contract, error catalog and integration guide.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -504,6 +504,147 @@
           }
         }
       ]
+    },
+    {
+      "name": "6. Urgent requests (requires verified, available assistants)",
+      "description": "Polling-only urgent request flow. Configure categoryId, verify the assistant, assign the category service, and send a fresh assistant location before testing offers.",
+      "item": [
+        {
+          "name": "Create urgent request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Created and searching', () => { pm.response.to.have.status(201); pm.expect(res.success).to.eql(true); pm.expect(res.data.status).to.eql('SEARCHING'); });",
+                  "if (res && res.data && res.data.id) { pm.collectionVariables.set('urgentRequestId', res.data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/urgent-requests",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"categoryId\":{{categoryId}},\"address\":\"Main Street 12, Damascus\",\"description\":\"Please pick up groceries\",\"latitude\":33.5138,\"longitude\":36.2765}"
+            },
+            "description": "Creates the request and stores urgentRequestId. One SEARCHING request per client; the category must be active."
+          }
+        },
+        {
+          "name": "Get my urgent request status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clientAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/urgent-requests/me/status",
+            "description": "Returns the latest request state; accepted requests include the normal task payload and assistant coordinates."
+          }
+        },
+        {
+          "name": "Update assistant location",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{assistantAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/assistants/me/location",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"latitude\":33.5138,\"longitude\":36.2765}"
+            },
+            "description": "Updates the location timestamp; send updates regularly to remain eligible."
+          }
+        },
+        {
+          "name": "Poll assistant offers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{assistantAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/urgent-requests/assistant/offers",
+            "description": "Poll at a 3-5 second interval. Open offers include requestId, address, distanceKm and expiry."
+          }
+        },
+        {
+          "name": "Accept urgent request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{assistantAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/urgent-requests/{{urgentRequestId}}/accept",
+            "description": "The first eligible assistant wins; concurrent losers receive 409."
+          }
+        },
+        {
+          "name": "Admin list urgent requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/urgent-requests?page=1&limit=20",
+            "description": "Paginated admin visibility. Requires adminAccessToken."
+          }
+        },
+        {
+          "name": "Admin cancel urgent request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminAccessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/urgent-requests/{{urgentRequestId}}/cancel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Cancelled during Postman verification\"}"
+            },
+            "description": "Only searching requests can be cancelled; the action is written to AuditLog."
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -574,6 +715,16 @@
     },
     {
       "key": "adminAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "urgentRequestId",
       "value": "",
       "type": "string"
     }

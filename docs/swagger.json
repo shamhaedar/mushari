@@ -3,7 +3,7 @@
   "info": {
     "title": "Mishwari API",
     "version": "1.0",
-    "description": "Hourly personal-assistant platform API (NestJS + Prisma + PostgreSQL).\n\nGenerated from the 98 controller routes in the source archive (paths, methods, roles, rate limits) and the request examples in the Postman collection. The running app also serves live Swagger UI at `/docs` (`SwaggerModule.setup('docs')` in `src/main.ts`). All successful responses are wrapped by `ResponseInterceptor` as `{ success: true, data }`; errors by `AllExceptionsFilter`. Money values are integer cents."
+    "description": "Hourly personal-assistant platform API (NestJS + Prisma + PostgreSQL).\n\nIncludes urgent-request polling endpoints. The running app also serves live Swagger UI at `/docs` (`SwaggerModule.setup('docs')` in `src/main.ts`). All successful responses are wrapped by `ResponseInterceptor` as `{ success: true, data }`; errors by `AllExceptionsFilter`. Money values are integer cents."
   },
   "servers": [
     {
@@ -50,6 +50,9 @@
     },
     {
       "name": "Wallet"
+    },
+    {
+      "name": "Urgent requests"
     }
   ],
   "paths": {
@@ -5718,6 +5721,410 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/urgent-requests": {
+      "post": {
+        "tags": [
+          "Urgent requests"
+        ],
+        "summary": "Create an urgent assistant request",
+        "operationId": "createUrgentRequest",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT"
+        ],
+        "description": "Creates a location-based request and offers it to eligible assistants. Rate limited to 3 requests per minute, with a durable limit of 3 requests per 10 minutes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "categoryId",
+                  "address",
+                  "description",
+                  "latitude",
+                  "longitude"
+                ],
+                "properties": {
+                  "categoryId": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "address": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "latitude": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Searching request created; success envelope contains id, status, wave, radiusKm and expiresAt."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/urgent-requests/assistant/offers": {
+      "get": {
+        "tags": [
+          "Urgent requests"
+        ],
+        "summary": "Poll current assistant offers",
+        "operationId": "getUrgentAssistantOffers",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Poll every 3-5 seconds. Returns only open offers; assistant coordinates are never exposed to other users.",
+        "responses": {
+          "200": {
+            "description": "Success envelope containing items with offerId, requestId, category, address, description, distanceKm, wave, radiusKm and expiresAt."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/urgent-requests/me/status": {
+      "get": {
+        "tags": [
+          "Urgent requests"
+        ],
+        "summary": "Get latest client urgent request status",
+        "operationId": "getMyUrgentRequestStatus",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "CLIENT"
+        ],
+        "description": "Returns the latest request or null. Accepted requests include the normal task payload and the assistant's exact location.",
+        "responses": {
+          "200": {
+            "description": "Success envelope containing request or null."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/urgent-requests/{id}/accept": {
+      "post": {
+        "tags": [
+          "Urgent requests"
+        ],
+        "summary": "Accept an urgent request offer",
+        "operationId": "acceptUrgentRequest",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "description": "The first eligible assistant to claim the request wins. The resulting task starts in ON_THE_WAY.",
+        "responses": {
+          "201": {
+            "description": "Success envelope containing requestId, ACCEPTED status and the normal task payload."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assistants/me/location": {
+      "put": {
+        "tags": [
+          "Assistants"
+        ],
+        "summary": "Update current assistant location",
+        "operationId": "updateAssistantLocation",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ASSISTANT"
+        ],
+        "description": "Rate limited to 12 requests per minute. Returns updatedAt without echoing coordinates.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "latitude",
+                  "longitude"
+                ],
+                "properties": {
+                  "latitude": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope containing updatedAt."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/urgent-requests": {
+      "get": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "List urgent requests",
+        "operationId": "getAdminUrgentRequests",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SEARCHING",
+                "ACCEPTED",
+                "EXPIRED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated success envelope with items and meta."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/urgent-requests/{id}/cancel": {
+      "patch": {
+        "tags": [
+          "Admin dashboards"
+        ],
+        "summary": "Cancel a searching urgent request",
+        "operationId": "cancelAdminUrgentRequest",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "x-roles": [
+          "ADMIN"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success envelope containing a confirmation message."
           },
           "400": {
             "$ref": "#/components/responses/Error"

@@ -31,6 +31,20 @@ enum TaskStatus {
   REJECTED
 }
 
+enum UrgentRequestStatus {
+  SEARCHING
+  ACCEPTED
+  EXPIRED
+  CANCELLED
+}
+
+enum UrgentOfferStatus {
+  OFFERED
+  ACCEPTED
+  CLOSED
+  EXPIRED
+}
+
 enum PaymentMethod {
   SHAM_CASH
 }
@@ -126,6 +140,9 @@ model User {
   supportTickets         SupportTicket[]
   paymentsRefunded       Payment[]                @relation("PaymentRefundReviewer")
   auditLogs              AuditLog[]                @relation("AuditActor")
+  urgentRequestsCreated  UrgentRequest[]           @relation("UrgentRequestClient")
+  urgentRequestsAccepted UrgentRequest[]           @relation("UrgentRequestAssistant")
+  urgentOffers           UrgentOffer[]             @relation("UrgentOfferAssistant")
 }
 
 model Session {
@@ -212,6 +229,9 @@ model AssistantProfile {
   tasksDone       Int              @default(0)
   isVerified      Boolean          @default(false)
   isAvailable     Boolean          @default(true)
+  lastLatitude          Float?
+  lastLongitude         Float?
+  lastLocationUpdatedAt DateTime?
 
   user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   verifications IdentityVerification[]
@@ -219,6 +239,9 @@ model AssistantProfile {
   availability  AvailabilitySlot[]
 
   @@index([isVerified, isAvailable, ratingAvg])
+  @@index([isVerified, isAvailable, lastLocationUpdatedAt])
+  @@index([lastLatitude])
+  @@index([lastLongitude])
 }
 
 model AssistantService {
@@ -270,6 +293,7 @@ model Category {
 
   tasks      Task[]
   assistants AssistantService[]
+  urgentRequests  UrgentRequest[]
 }
 
 model Task {
@@ -312,10 +336,57 @@ model Task {
   chatRoom     ChatRoom?
   statusLogs   TaskStatusLog[]
   transactions Transaction[]
+  urgentRequest  UrgentRequest?
 
   @@index([clientId, status])
   @@index([assistantId, status, scheduledAt])
   @@index([status, createdAt])
+}
+
+model UrgentRequest {
+  id                  Int                 @id @default(autoincrement())
+  clientId            Int
+  categoryId          Int
+  description         String
+  address             String
+  latitude            Float
+  longitude           Float
+  status              UrgentRequestStatus @default(SEARCHING)
+  wave                Int                 @default(1)
+  radiusKm            Float
+  expiresAt           DateTime
+  acceptedAssistantId Int?
+  taskId              Int?                @unique
+  acceptedAt          DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  client            User          @relation("UrgentRequestClient", fields: [clientId], references: [id])
+  category          Category      @relation(fields: [categoryId], references: [id])
+  acceptedAssistant User?         @relation("UrgentRequestAssistant", fields: [acceptedAssistantId], references: [id], onDelete: SetNull)
+  task              Task?         @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  offers            UrgentOffer[]
+
+  @@index([clientId, status])
+  @@index([status, expiresAt])
+  @@index([acceptedAssistantId])
+}
+
+model UrgentOffer {
+  id          Int               @id @default(autoincrement())
+  requestId   Int
+  assistantId Int
+  status      UrgentOfferStatus @default(OFFERED)
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  offeredAt   DateTime          @default(now())
+
+  request   UrgentRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  assistant User          @relation("UrgentOfferAssistant", fields: [assistantId], references: [id])
+
+  @@unique([requestId, assistantId])
+  @@index([assistantId, status, expiresAt])
+  @@index([requestId, status, expiresAt])
 }
 
 model TaskStep {

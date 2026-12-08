@@ -25,6 +25,8 @@ import { AvailabilityDto } from './dto/availability.dto.js';
 import { SetAssistantServicesDto } from './dto/set-assistant-services.dto.js';
 import { SetAvailabilitySlotsDto } from './dto/set-availability-slots.dto.js';
 import { Auth } from '../common/decorators/auth.decorator.js';
+import { Throttle } from '@nestjs/throttler';
+import { UpdateLocationDto } from './dto/update-location.dto.js';
 
 
 @ApiTags('Assistants')
@@ -97,6 +99,17 @@ export class AssistantsController {
     })
     setAvailability(@CurrentUser('id') userId: number, @Body() d: AvailabilityDto) {
         return this.assistantsService.setAvailability(userId, d);
+    }
+
+    @Put('me/location')
+    @Auth(Role.ASSISTANT)
+    @Throttle({ default: { limit: 12, ttl: 60000 } })
+    @ApiOperation({
+        summary: 'Update current assistant location',
+        description: 'Stores the assistant location and refreshes its timestamp for urgent task matching.',
+    })
+    updateLocation(@CurrentUser('id') userId: number, @Body() d: UpdateLocationDto) {
+        return this.assistantsService.updateLocation(userId, d);
     }
 
     @Get('me/services')

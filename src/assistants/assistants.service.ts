@@ -7,6 +7,7 @@ import { UpdateAssistantDto } from './dto/update-assistant.dto.js';
 import { AvailabilityDto } from './dto/availability.dto.js';
 import { SetAssistantServicesDto } from './dto/set-assistant-services.dto.js';
 import { SetAvailabilitySlotsDto } from './dto/set-availability-slots.dto.js';
+import { UpdateLocationDto } from './dto/update-location.dto.js';
 import { formatUserName } from '../common/utils/user-name.js';
 import { join } from 'node:path';
 import { removeStoredImage, storeImage } from '../common/utils/store-image.js';
@@ -185,6 +186,21 @@ export class AssistantsService {
         });
 
         return toView(profile);
+    }
+
+    async updateLocation(userId: number, d: UpdateLocationDto) {
+        const updatedAt = new Date();
+        await this.prisma.assistantProfile.update({
+            where: { userId },
+            data: {
+                lastLatitude: d.latitude,
+                lastLongitude: d.longitude,
+                lastLocationUpdatedAt: updatedAt,
+            },
+            select: { userId: true },
+        });
+
+        return { updatedAt };
     }
 
     async getServices(userId: number) {

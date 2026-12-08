@@ -31,8 +31,9 @@
 | `wallet` | Balances, Transactions, Settlement requests | Advisory locks to prevent exceeding available balance. |
 | `reviews` | One review per task | Updates aggregated `ratingAvg/ratingCount` (Denormalization). |
 | `notifications` | In-app notifications + preferences | Created within the same transaction as the triggering event. |
+| `urgent-requests` | Location-based urgent offers and claims | Wave expansion and expiry are evaluated lazily from PostgreSQL; clients and assistants poll over HTTP. |
 | `support` | Support tickets | Open/Answered/Closed statuses. |
-| `admin` | Dashboards: Analytics, Operations, Accounts, Finance, Quality, Audit | 16 endpoints, all restricted to `ADMIN`. |
+| `admin` | Dashboards: Analytics, Operations, Accounts, Finance, Quality, Audit | 18 endpoints, all restricted to `ADMIN`. |
 
 ## 4. Adopted Architecture
 **Modular Monolith** on NestJS: A single deployable application with independent modules communicating via Dependency Injection within the process (no Message Broker or internal HTTP). Single PostgreSQL database via Prisma 7 (`@prisma/adapter-pg`). Files are stored locally on disk in `uploads/`.
@@ -58,17 +59,38 @@ ADMIN   approve ────────────────────► 
 ```
 *Exits:* `REJECTED` (Assistant from PENDING), `CANCELLED` (Both parties from PENDING/ACCEPTED, or Admin override), `REFUNDED` (for payments).
 
-## 5. Data Model (24 Tables)
-`User, Session, AssistantProfile, AssistantService, AvailabilitySlot, IdentityVerification, Category, Task, TaskStep, TaskExpense, TaskProof, TaskStatusLog, Payment, Wallet, Transaction, Settlement, FinanceSetting, Review, ChatRoom, Message, Notification, NotificationPreference, SupportTicket, AuditLog` — Details are in `project/prisma/schema.prisma` and 3 migrations.
+### Urgent request flow (HTTP polling only)
+```mermaid
+sequenceDiagram
+    participant C as Client web app
+    participant API as NestJS API
+    participant DB as PostgreSQL
+    participant A as Assistant web app
+    C->>API: POST /urgent-requests
+    API->>DB: Save SEARCHING request and first-wave offers
+    loop Every 3-5 seconds
+        A->>API: GET /urgent-requests/assistant/offers
+        API->>DB: Evaluate due waves / return open offers
+    end
+    A->>API: POST /urgent-requests/{id}/accept
+    API->>DB: Assistant advisory lock + conditional claim + Task
+    C->>API: GET /urgent-requests/me/status
+    API-->>C: ACCEPTED + ordinary Task + assistant coordinates
+```
+No Redis, WebSocket, or push provider is involved. Offer radii default to 2/5/10 km, each wave lasts 90 seconds, and assistant locations older than five minutes are excluded.
+
+## 5. Data Model (26 Tables)
+`User, Session, AssistantProfile, AssistantService, AvailabilitySlot, IdentityVerification, Category, Task, UrgentRequest, UrgentOffer, TaskStep, TaskExpense, TaskProof, TaskStatusLog, Payment, Wallet, Transaction, Settlement, FinanceSetting, Review, ChatRoom, Message, Notification, NotificationPreference, SupportTicket, AuditLog` — Details are in `prisma/schema.prisma` and the migrations directory.
 
 ## 6. APIs
-**98 endpoints** across 13 Controllers, with no global prefix. Automated documentation via `docs/swagger.json` (OpenAPI 3.0.3) and live Swagger UI at `/docs` when running. Postman test collection provided in `project/test/`.
+**105 endpoints** across 14 Controllers, with no global prefix. Automated documentation via `docs/swagger.json` (OpenAPI 3.0.3) and live Swagger UI at `/docs` when running. Postman examples include the urgent request polling flow.
 
 | Module Group | Endpoint Count |
 |---|---|
-| Tasks: 18 · Admin: 16 · Assistants: 10 · Auth: 9 | 53 |
+| Tasks: 18 · Admin: 18 · Assistants: 11 · Auth: 9 | 56 |
 | Categories: 6 · Notifications: 6 · Users: 6 · Verification: 6 · Wallet: 6 | 30 |
 | Payments: 5 · Chat: 4 · Support: 4 · Reviews: 2 | 15 |
+| Urgent requests: 4 | 4 |
 
 ## 7. Local Setup
 ```bash
@@ -87,9 +109,9 @@ project/
 │  ├─ main.ts · app.module.ts
 │  ├─ common/         decorators (Auth/Roles/CurrentUser) · guards · filters · interceptors · utils
 │  ├─ prisma/         PrismaModule (@Global) + PrismaService
-│  └─ <module>/       controller · service · module · dto/   (x13)
-├─ test/              Postman collection (98 routes)
-├─ .github/workflows/ci.yml · Dockerfile · docker-compose.yml     ← Proposed (see CI_CD.md)
+│  └─ <module>/       controller · service · module · dto/   (x14)
+├─ test/              unit and PostgreSQL concurrency tests
+├─ .github/workflows/ci.yml
 ├─ prisma.config.ts · .env.example · .gitignore                   ← Added for submission
 ```
 `src/generated/prisma` is excluded (`npx prisma generate` builds it).

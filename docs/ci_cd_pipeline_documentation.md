@@ -1,28 +1,23 @@
-# CI/CD Pipeline — Build · Test · Deploy
+# CI Pipeline — Build · Test · Verify
 
-> **File Status: Proposed — Not Implemented.** The submitted archive does not currently contain active workflows, deployment scripts, or a `package.json`. The structure described here is designed to be ready for activation once the missing configuration files are added, but it has not been executed in the current state.
+> **File Status: Implemented.** `.github/workflows/ci.yml` runs validation, migrations, lint, tests, and build on pull requests and pushes to `main`. Image publishing and deployment are intentionally not configured.
 
 ## 📂 Associated Files
 | File | Role |
 |---|---|
-| `.github/workflows/ci.yml` | The complete CI/CD Pipeline definition (GitHub Actions). |
-| `Dockerfile` | Multi-stage production Docker image build configuration. |
-| `docker-compose.yml` | Local/Server orchestration: API + PostgreSQL + Volume management. |
-| `prisma.config.ts` & `.env.example` | Prisma 7 initialization and required environment variables. |
-| `test/mishwari.postman_collection.json` | Integration testing suite (98 routes) executed via Newman. |
+| `.github/workflows/ci.yml` | Active GitHub Actions verification workflow. |
+| `package.json` / `package-lock.json` | Locked dependencies and build/test scripts. |
+| `prisma7.config.ts` | Prisma 7 CLI configuration. |
+| `test/urgent-requests.concurrency.spec.ts` | PostgreSQL concurrency test, limited to a database with `test` in its name. |
 
 ## 🔄 Pipeline Stages
 ```text
-PR / push ─► verify ─┬─► image (main only) ─► deploy (manual approval: environment=production)
-             security┘
+PR / push ─► PostgreSQL 16 service ─► Prisma validate/migrate ─► oxlint ─► tests ─► build
 ```
 
 | Stage | Actions Performed | Failure Condition |
 |---|---|---|
-| **Verify** | `npm ci` → `prisma generate` → `prisma validate` → lint → **build** → unit tests → apply migrations & seed on PostgreSQL 16 (service container) → start API → **run Newman** | Any step fails (except Newman currently). |
-| **Security** | `npm audit --audit-level=high` + Gitleaks (detects exposed secrets in the repo). | High+ vulnerability or exposed secret found. |
-| **Image** | Docker Buildx → Push to GHCR (GitHub Container Registry) with tags: `sha` and `latest` (utilizing build cache). | Docker build fails. |
-| **Deploy** | SSH into server → `docker compose pull/up` → Container executes `prisma migrate deploy` then starts → health check `curl /docs`. | Health check fails. |
+| **Verify** | `npm ci` → `prisma validate` → `prisma migrate deploy` on PostgreSQL 16 → `oxlint` → `npm test` → `npm run build`. The concurrency test uses only the disposable `mushari_test` service database. | Any step fails. |
 
 ## 🏗️ Build Mechanism
 - **Multi-stage Dockerfile:** 
@@ -32,20 +27,10 @@ PR / push ─► verify ─┬─► image (main only) ─► deploy (manual app
 - **Prisma Generation:** The `src/generated/prisma` directory is excluded from the repository (`.gitignore`) and is generated dynamically during the CI process and inside the Docker container.
 
 ## 🧪 Testing Mechanism
-1. **Unit Testing:** Currently limited to a single spec (`create-user.dto.spec.ts`). Code coverage needs significant improvement.
-2. **Integration/Smoke Testing:** The Postman collection covering all 98 routes is executed via Newman. Currently set to `continue-on-error: true` because specific IDs (e.g., `taskRejectId`, `expenseRejectId`) require manual setup. 
-   * **Next Step:** Add Postman pre-request scripts to seed this data dynamically, then remove the `continue-on-error` flag.
-3. **Migration Verification:** Ensures migrations can be applied seamlessly from scratch on every Pull Request.
+1. **Unit Testing:** Includes focused urgent-request dispatch and claim tests.
+2. **Concurrency Testing:** Concurrent claims run against PostgreSQL and assert exactly one task is created. The test is skipped locally unless `URGENT_TEST_DATABASE_URL` is set to a dedicated database with `test` in its name.
+3. **Migration Verification:** The workflow applies all migrations from scratch to its disposable PostgreSQL 16 service before tests.
 
-## 🚀 Deployment Mechanism
-- **Environment:** Single `production` environment with **Required Reviewers** (configured via GitHub Environments).
-- **Required Secrets:** `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `GHCR_PAT`, alongside application environment variables on the server (`DATABASE_URL`, `JWT_SECRET`, etc.).
-- **Rollback Strategy:** To rollback, re-run the deployment job using a previous `sha` tag (`IMAGE_TAG=<old-sha>`). *Note: Current migrations are roll-forward only; destructive migrations require manual intervention.*
-- **Volume Persistence:** The `uploads/` directory (containing identity documents and payment proofs) is mapped to a persistent volume and requires automated backups along with the database.
+## Deployment
 
-## ⚠️ Pre-Activation Requirements
-Before activating this pipeline, the following must be resolved:
-1. Add `package.json` and `package-lock.json` containing the necessary scripts: `build`, `lint`, `test`, `start:dev`.
-2. Fix the import path in `tasks.service.ts` (Change `node:path/win32` to a standard path import to prevent image path breakage on Linux/Docker environments).
-3. Add `tsconfig.json` and `nest-cli.json`, ensuring the build output is correctly routed to `dist/main.js`.
-4. Replace the placeholder `OWNER` in `docker-compose.yml` with the actual GitHub account/organization name.
+Production deployment, container publishing, required reviewers, and secret management are not configured by this workflow. Configure and validate those separately before automating deployment.

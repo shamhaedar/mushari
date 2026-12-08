@@ -16,6 +16,7 @@ import { VerificationModule } from './verification/verification.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { SupportModule } from './support/support.module.js';
 import { AdminModule } from './admin/admin.module.js';
+import { UrgentRequestsModule } from './urgent-requests/urgent-requests.module.js';
 
 
 
@@ -37,6 +38,7 @@ import { AdminModule } from './admin/admin.module.js';
          PaymentsModule,
          SupportModule,
          AdminModule,
+         UrgentRequestsModule,
     ],
     controllers: [],
     providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

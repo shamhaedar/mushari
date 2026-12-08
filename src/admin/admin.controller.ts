@@ -24,12 +24,17 @@ import { CancelAdminTaskDto } from './dto/cancel-admin-task.dto.js';
 import { UpdateFinanceSettingsDto } from './dto/update-finance-settings.dto.js';
 import { QueryAuditLogsDto } from './dto/query-audit-logs.dto.js';
 import { RefundPaymentDto } from '../payments/dto/refund-payment.dto.js';
+import { UrgentRequestsService } from '../urgent-requests/urgent-requests.service.js';
+import { QueryAdminUrgentRequestsDto } from '../urgent-requests/dto/query-admin-urgent-requests.dto.js';
 
 @ApiTags('Admin dashboards')
 @ApiBearerAuth()
 @Controller('admin')
 export class AdminController {
-    constructor(private readonly adminService: AdminService) {}
+    constructor(
+        private readonly adminService: AdminService,
+        private readonly urgentRequestsService: UrgentRequestsService,
+    ) {}
 
     @Get('analytics/overview')
     @Auth(Role.ADMIN)
@@ -134,6 +139,22 @@ export class AdminController {
     @Auth(Role.ADMIN)
     getAuditLogs(@Query() q: QueryAuditLogsDto) {
         return this.adminService.getAuditLogs(q);
+    }
+
+    @Get('urgent-requests')
+    @Auth(Role.ADMIN)
+    getUrgentRequests(@Query() q: QueryAdminUrgentRequestsDto) {
+        return this.urgentRequestsService.findAllForAdmin(q);
+    }
+
+    @Patch('urgent-requests/:id/cancel')
+    @Auth(Role.ADMIN)
+    cancelUrgentRequest(
+        @CurrentUser('id') adminId: number,
+        @Param('id', ParseIntPipe) id: number,
+        @Body() dto: CancelAdminTaskDto,
+    ) {
+        return this.urgentRequestsService.cancelForAdmin(adminId, id, dto);
     }
 
     @Post('payments/:id/refund')

@@ -1,0 +1,2 @@
+-- RenameIndex
+ALTER INDEX "AssistantProfile_isVerified_isAvailable_lastLocationUpdatedAt_i" RENAME TO "AssistantProfile_isVerified_isAvailable_lastLocationUpdated_idx";
